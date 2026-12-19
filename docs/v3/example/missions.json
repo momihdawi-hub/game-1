@@ -1,2 +1,12 @@
-[{ "id": "candle", "title": "One Small Candle", "brief": "Scoop water, put out the candle, land on the table.", "plane": "firefighter",
-   "start": "living/rug", "steps": ["living/bowl", "living/candle"], "end": "living/table", "gold": 60, "silver": 90 }]
+[
+  { "id": "first-hop", "title": "First Hop", "brief": "Take off from the rug and land on the table.", "plane": "glider", "start": "living/rug", "steps": [], "end": "living/table", "gold": 30, "silver": 50 },
+  { "id": "candle", "title": "One Small Candle", "brief": "Scoop water, put out the candle, land on the table.", "plane": "firefighter", "start": "living/rug", "steps": ["living/bowl", "living/candle"], "end": "living/table", "gold": 45, "silver": 75 },
+  { "id": "next-door", "title": "Next Door", "brief": "Through the hall and down on the kitchen floor.", "plane": "glider", "start": "living/rug", "steps": ["hall/high"], "end": "kitchen/floor", "gold": 35, "silver": 60 },
+  { "id": "teddy-mail", "title": "Teddy Mail", "brief": "Bring the parcel from the bookshelf to the desk.", "plane": "glider", "start": "bedroom/rug", "steps": ["bedroom/shelf", "bedroom/desk"], "end": "bedroom/bed", "gold": 50, "silver": 80 },
+  { "id": "hot-pan", "title": "Hot Pan", "brief": "Water from the sink, quick, the pan is burning.", "plane": "firefighter", "start": "kitchen/floor", "steps": ["kitchen/sink", "kitchen/pan"], "end": "kitchen/table", "gold": 50, "silver": 80 },
+  { "id": "out-the-window", "title": "Out the Window", "brief": "Leave by the kitchen window and find the garden table.", "plane": "jet", "start": "kitchen/table", "steps": ["kitchen/window", "garden/sky"], "end": "garden/table", "gold": 45, "silver": 75 },
+  { "id": "ring-run", "title": "Ring Run", "brief": "Low under the table, high through the hall.", "plane": "jet", "start": "living/rug", "steps": ["hall/high", "kitchen/under", "hall/low", "bedroom/arch"], "end": "bedroom/rug", "gold": 60, "silver": 95 },
+  { "id": "sausages", "title": "Save the Sausages", "brief": "Fill up at the pool and cool the grill.", "plane": "firefighter", "start": "garden/lawn", "steps": ["garden/pool", "garden/grill"], "end": "garden/table", "gold": 55, "silver": 85 },
+  { "id": "garden-post", "title": "Garden Post", "brief": "A parcel from the kitchen shelf to the garden chair.", "plane": "glider", "start": "kitchen/floor", "steps": ["kitchen/shelf", "garden/seat"], "end": "garden/lawn", "gold": 70, "silver": 105 },
+  { "id": "grand-tour", "title": "Grand Tour", "brief": "Sink to candle, through every room, home to the lawn.", "plane": "firefighter", "start": "garden/table", "steps": ["kitchen/sink", "hall/high", "bedroom/candle", "living/arch"], "end": "garden/lawn", "gold": 95, "silver": 140 }
+]

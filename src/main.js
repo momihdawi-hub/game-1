@@ -37,7 +37,7 @@ function build() {
   render.effects.water?.(Object.values(world.spots).filter((q) => q.kind === 'water'));
   chase = createChase(render.camera); render.camera.near = 0.2; render.camera.far = 420;
   input = createInput($('controls'), set()); chase.setReduced(calm());
-  for (const [type, m] of Object.entries(content.planes)) { const g = m.build(THREE, render.mat); g.rotation.order = 'YXZ'; g.visible = false; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); render.scene.add(g); planes[type] = { group: g, parts: Object.fromEntries(['prop', 'flame', 'rudder', 'elevator', 'aileronL', 'aileronR'].map((n) => [n, g.getObjectByName(n)]).filter(([, o]) => o)) }; }
+  for (const [type, m] of Object.entries(content.planes)) { const g = m.build(THREE, render.mat); g.rotation.order = 'YXZ'; g.visible = false; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); render.scene.add(g); const low = new THREE.Box3().setFromObject(g).min.y; planes[type] = { drop: -0.5 - low, group: g, parts: Object.fromEntries(['prop', 'flame', 'rudder', 'elevator', 'aileronL', 'aileronR'].map((n) => [n, g.getObjectByName(n)]).filter(([, o]) => o)) }; }
   addEventListener('resize', () => render.resize()); render.resize();
   sound.set(set());
   import(new URL(`${BASE}sounds.js`, document.baseURI).href).then((m) => { if (typeof m.create === 'function') { const now = set(); sound = createSound(m.create); sound.set(now); } }).catch(() => {});
@@ -114,7 +114,7 @@ function happen(e) {
 function draw(dt) {
   const s = game.s, g = model?.group, p = model?.parts || {}, fx = render.effects;
   if (g) {
-    g.position.set(s.x, s.y + (game.landing.hop || 0), s.z); g.rotation.set(s.pitch, s.heading, -s.roll);
+    g.position.set(s.x, s.y + model.drop + (game.landing.hop || 0), s.z); g.rotation.set(s.pitch, s.heading, -s.roll);
     if (p.prop) p.prop.rotation.z += dt * (6 + s.throttle * 55);
     if (p.flame) p.flame.scale.setScalar(0.5 + s.throttle * 0.5 + s.boost * 0.6 + Math.sin(clock * 60) * 0.06);
     if (p.rudder) p.rudder.rotation.y = -s.rudder * 0.5; if (p.elevator) p.elevator.rotation.x = s.elevator * 0.45;
