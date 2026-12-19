@@ -3,10 +3,10 @@
 
 export const RUNWAY = { length: 1.3, width: 0.44 };
 export const MIN_AIRPORT_GAP = 1.8;
-export const AHEAD = 1;                       // the plane flies this far in front of the phone
-const APPROACH = { start: 1.7, full: 1.0 };   // distance to the runway where height gearing fades in
+export const AHEAD = 1.2;                     // the plane flies this far in front of the phone, measured along the floor
+const APPROACH = { start: 1.7, full: 1.0 };   // distance to the runway where landing fades in
+const CRUISE_FLOOR = 0.25;                    // away from the runway the plane stays this high
 const REARM = 1.5;                            // step back this far before another try
-const LOWER_TO_LAND = 0.45;                   // lower the phone by this much to reach the floor
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -41,7 +41,7 @@ export class Game {
   constructor(random = Math.random) { this.random = random; this.reset(); }
 
   reset() {
-    Object.assign(this, { state: 'placeA', airports: [], trail: [], here: 0, plane: null, next: 0, flights: 0, tries: 0, last: null, armed: false, pace: 0, paceSum: 0, paceTime: 0, cam: null, events: [] });
+    Object.assign(this, { state: 'placeA', airports: [], trail: [], here: 0, plane: null, next: 0, flights: 0, tries: 0, look: null, aimed: null, flow: null, last: null, armed: false, pace: 0, paceSum: 0, paceTime: 0, cam: null, events: [] });
   }
 
   get dest() { return this.airports[1 - this.here]; }
@@ -97,19 +97,19 @@ export class Game {
 
   takeOff(cam) {
     if (!this.canTakeOff(cam)) return false;
-    Object.assign(this, { state: 'takeoff', clock: 0, next: 1, armed: false, paceSum: 0, paceTime: 0, eye: cam.y });
+    Object.assign(this, { state: 'takeoff', clock: 0, next: 1, armed: false, paceSum: 0, paceTime: 0, eye: cam.y, aimed: null });
     this.emit('takeoff');
     return true;
   }
 
-  // Height of the plane while landing: lowering the phone a little brings it all the way down.
-  landingHeight(cam) { return (this.eye - 0.3) * (1 - (this.eye - cam.y) / LOWER_TO_LAND); }
-
   target(cam) {
     const near = 1 - smooth(APPROACH.full, APPROACH.start, flat(this.plane, this.dest));
     const w = this.armed ? near : 0;
-    const free = Math.max(0.35, cam.y + cam.f.y * AHEAD - 0.08);
-    return { x: cam.x + cam.f.x * AHEAD, z: cam.z + cam.f.z * AHEAD, y: lerp(free, Math.max(-0.8, this.landingHeight(cam)), w), w };
+    // The plane sits where the middle of the screen points, always the same distance away along the floor.
+    const level = Math.hypot(cam.f.x, cam.f.z);
+    if (level > 0.2 || this.look == null) this.look = headingOf(cam.f);   // straight down has no heading: keep the last one
+    const d = dirOf(this.look), slope = clamp(cam.f.y / Math.max(level, 0.2), -2, 0.6);
+    return { x: cam.x + d.x * AHEAD, z: cam.z + d.z * AHEAD, y: Math.max(lerp(CRUISE_FLOOR, -0.9, w), cam.y + slope * AHEAD), w };
   }
 
   update(dt, cam) {
@@ -136,18 +136,25 @@ export class Game {
     this.paceSum += this.pace * dt; this.paceTime += dt;
     if (flat(p, this.dest) > 2) this.eye = lerp(this.eye, cam.y, 1 - Math.exp(-dt * 1.5));
     if (!this.armed && flat(p, this.dest) > REARM) { this.armed = true; this.emit('armed'); }
+    // How fast the aim point itself moves. Without this the plane falls back towards the phone while walking.
+    const aim = this.target(cam);
+    if (!this.aimed) this.flow = { x: 0, y: 0, z: 0 };
+    else if (dt > 0) for (const q of ['x', 'y', 'z']) this.flow[q] = lerp(this.flow[q], clamp((aim[q] - this.aimed[q]) / dt, -2.5, 2.5), 1 - Math.exp(-dt * 10));
+    this.aimed = aim;
+    const flow = this.flow;
     for (let i = 0; i < steps; i++) {
-      const t = this.target(cam), k = 18, c = 8.5;
-      p.vx += ((t.x - p.x) * k - p.vx * c) * h;
-      p.vy += ((t.y - p.y) * k - p.vy * c) * h;
-      p.vz += ((t.z - p.z) * k - p.vz * c) * h;
-      const v = Math.hypot(p.vx, p.vy, p.vz), m = 2.4;
+      const t = this.target(cam), quick = 1 - Math.exp(-h * 20);
+      p.vx = lerp(p.vx, (t.x - p.x) * 5 + flow.x, quick);
+      p.vz = lerp(p.vz, (t.z - p.z) * 5 + flow.z, quick);
+      // Over the runway the plane sinks gently: aim a little into it for a soft touch, far into it for a hard one.
+      p.vy = lerp(p.vy, (t.y - p.y) * lerp(5, 1.6, t.w) + flow.y * (1 - t.w), quick);
+      const v = Math.hypot(p.vx, p.vy, p.vz), m = 3.5;
       if (v > m) { p.vx *= m / v; p.vy *= m / v; p.vz *= m / v; }
       p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h;
-      const turn = wrap(headingOf(cam.f) - p.heading);
+      const turn = wrap(this.look - p.heading);
       p.heading = wrap(p.heading + turn * (1 - Math.exp(-h * 6)));
       p.bank = lerp(p.bank, clamp(turn * 1.6, -0.8, 0.8), 1 - Math.exp(-h * 5));
-      if (p.y <= 0.03 && p.vy < 0 && t.w > 0.2) return this.touch();
+      if (p.y <= 0.03 && p.vy < 0 && t.w > 0.6) return this.touch();
     }
     const r = this.route;
     for (let i = this.next; i < Math.min(r.length, this.next + 5); i++) if (flat(p, r[i]) < 0.9) { this.next = i + 1; this.emit('waypoint'); }
@@ -165,7 +172,7 @@ export class Game {
   }
 
   // Same landing again: the plane lifts back to the phone and the player steps back.
-  retry(cam) { if (this.state !== 'result') return; this.state = 'fly'; this.armed = false; this.eye = cam.y; this.paceSum = this.paceTime = 0; this.emit('takeoff'); }
+  retry(cam) { if (this.state !== 'result') return; this.state = 'fly'; this.armed = false; this.aimed = null; this.eye = cam.y; this.paceSum = this.paceTime = 0; this.emit('takeoff'); }
 
   // Fly back the other way. The wind turns the next runway, so the angle is new each time.
   flyBack() {

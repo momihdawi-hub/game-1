@@ -10,7 +10,7 @@ in front of it. Take off from one airport, do a job on the way, land at another.
 | Agent | Writes only in |
 |---|---|
 | Claude | `index.html`, `src/`, `tests/`, `docs/` |
-| ChatGPT | `art/`, `store/`, `reviews/` |
+| ChatGPT | `art/`, `store/`, `reviews/`, `try/chatgpt/` |
 
 Mohanad decides, tests on his iPhone, and merges. If you need a change in a
 folder you do not own, write the request in your pull request.

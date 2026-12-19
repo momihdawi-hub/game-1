@@ -40,7 +40,7 @@ function frame(dt, c, ok) {
   for (const e of game.drain()) {
     if (e.type === 'placed') { sound.beep(660, 0.18, 0.14, 990); say('Put a coin on the pink cross. It shows later if the airport moved.'); }
     if (e.type === 'waypoint') sound.beep(880, 0.07, 0.06);
-    if (e.type === 'takeoff') { show('card', false); sound.beep(220, 0.5, 0.1, 520); }
+    if (e.type === 'takeoff') { show('card', false); show('note', false); sound.beep(220, 0.5, 0.1, 520); }
     if (e.type === 'landed') finish(e.result);
   }
   const f = game.plane; sound.engine(ok && (game.state === 'fly' || game.state === 'takeoff'), f ? Math.hypot(f.vx, f.vy, f.vz) : 0);
@@ -64,7 +64,7 @@ function hud() {
     else if (!game.armed) msg = 'Step back, then come in again.';
     else if (d > 1.7) msg = `Follow the arrows. ${d.toFixed(1)} m to go.`;
     else if (d > 0.75) msg = off > 25 ? 'Come in along the yellow arrows.' : 'Bring the plane over the runway.';
-    else msg = off > 25 ? `Turn with the runway: ${off}° off.` : 'Lower the phone slowly.';
+    else msg = off > 25 ? `Turn with the runway: ${off}° off.` : 'Tilt down slowly, onto the runway.';
   }
   text('msg', msg); show('msg', !!msg); text('act', btn); show('act', !!btn && $('card').hidden); $('act').disabled = !enabled;
   show('cross', !lost && (!!measuring || s === 'placeA' || s === 'placeB'));
