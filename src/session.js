@@ -10,13 +10,24 @@ export function createSession(def, world, { plane = def.plane, random = Math.ran
   const start = world.runways[def.start], end = world.runways[def.end] || start;
   const mission = createMission(def, world), replay = createReplay();
   const landing = createLanding(end, { random, blocked: (a, b) => !!world.sweep(a, b, 1) });
-  let s = newFlight(plane, start), rest = 0, saved = null, guide = null, over = null, lifts = 0;
+  let s = newFlight(plane, start), still = { x: s.x, y: s.y, z: s.z, t: 0 }, safe = null, rest = 0, saved = null, guide = null, over = null, lifts = 0;
 
   // The plane stands or rolls where it should not stay: send it up again, higher each time that did not help.
   function again() {
     rest = 0; lifts++;
-    if (lifts % 3) takeOff(s); else lift(s, world.sweep(s, { x: s.x, y: s.y + 5, z: s.z }, 0.6) ? 1.5 : 4);
+    takeOff(s);
     landing.reset();
+  }
+
+  const clear = (p) => [[2, 0, 0], [-2, 0, 0], [0, 0, 2], [0, 0, -2], [0, 2, 0]].every(([x, y, z]) => !world.sweep(p, { x: p.x + x, y: p.y + y, z: p.z + z }, 1));
+  // Wedged, whatever the mode: back to the last place with air all round, flying.
+  function watch(dt) {
+    if (s.mode === 'air' && clear(s)) safe = { x: s.x, y: s.y, z: s.z, heading: s.heading };
+    if (over || s.mode === 'parked' || landing.phase === 'roll' || Math.hypot(s.x - still.x, s.y - still.y, s.z - still.z) > 1.5) { still = { x: s.x, y: s.y, z: s.z, t: 0 }; return; }
+    still.t += dt;
+    if (still.t < 1.6) return;
+    Object.assign(s, safe || { x: start.x, y: start.y + 8, z: start.z, heading: start.heading }); lift(s, 0); landing.reset();
+    still = { x: s.x, y: s.y, z: s.z, t: 0 }; rest = 0;
   }
 
   /** Moves everything by dt. Returns what happened: flight, mission and landing events in one list. */
@@ -43,6 +54,7 @@ export function createSession(def, world, { plane = def.plane, random = Math.ran
     if (s.mode === 'air') { rest = 0; if (s.speed > 6 && s.modeTime > 3) lifts = 0; }
     else if ((s.mode === 'ground' || s.mode === 'stopped') && !over && landing.phase !== 'roll') { rest += dt; if (rest > REST || s.mode === 'stopped') again(); }
     else if (s.mode === 'stopped' && !over) { rest += dt; if (rest > REST) again(); }
+    watch(dt);
     if (!over || s.speed > 0.5) replay.push(s, dt);
     return out;
   }

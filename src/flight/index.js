@@ -25,7 +25,7 @@ const T = {
   rollTime: 1.2, rollMargin: 1,  // s, units from the runway's end to the waiting plane
   liftSpeed: 0.92,       // of cruise
   liftNose: 18 * deg, liftTime: 1.1,   // climbs by itself this long after leaving the ground
-  brakeGround: 5, coastGround: 3,    // units/s2
+  brakeGround: 9, coastGround: 6,    // units/s2
   groundTurn: 0.9,       // rad/s
   wheelsRoll: 48 * deg,  // banked more than this, the wing hits first
   graze: 1.5,            // units/s into a wall that is only a slide
@@ -278,7 +278,8 @@ function groundHit(s, n, into, hit, world, p, v) {
   if (n.y > 0.7) return false;
   if (climbStep(s, world, p)) return true;
   if (s.mode === 'roll') {                       // no room to run: turn away and fly
-    s.away = clearWay(s, n, world, p, 0.25);
+    s.away = clearWay(s, { x: n.x, y: 0, z: n.z }, world, p, 0.05);
+    s.heading = s.away.heading;                  // a touch ends the stun, so turn now or it runs into the same thing for ever
     bump(s, into, hit, p, 1);
     leaveGround(s, p, true);
     return true;

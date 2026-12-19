@@ -15,7 +15,7 @@ export const SCORE = {
   bounce: 6,        // points of softness lost per bounce; a third bounce loses all of them
   bump: 5,          // points of calm lost per bump
   overrun: 20,      // points lost for rolling off an end or a side
-  crashMax: 20, three: 85, two: 60,
+  crashMax: 20, three: 88, two: 60,
 };
 export const CRASH = { sink: 5.2, roll: 45 * DEG, nose: -35 * DEG };   // units/s, rad; worse than this is a crash
 const CALM_TIME = 3;        // s before the touch that count for calm
