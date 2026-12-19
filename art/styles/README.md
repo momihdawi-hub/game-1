@@ -1,18 +1,19 @@
-# AR plane art direction
+# Snap-Fit Flyers · Approved Style A
 
-## Style A · Snap-Fit Flyers
+The lemon fuselage and inner wings make a broad, bright cross over the navy runway just before touchdown. Cobalt wingtips and tails show the bank angle against a pale floor, while a plain delta wing gives the jet its own toy silhouette.
 
-[![Glider, firefighter and jet in cobalt foam with yellow wingtips](style-a.png)](style-a.png)
+![Glider, firefighter and jet with lemon bodies, cobalt wingtips and cobalt tails](style-a.png)
 
-[![The firefighter approaches a navy runway on a living-room floor](style-a-room.png)](style-a-room.png)
+![Firefighter centered over the navy strip, wings level just before touchdown](style-a-room.png)
 
 | Role | Colour | Use |
 | --- | --- | --- |
-| Body | Cobalt `#244DE8` | Fuselage and inner wings |
-| Accent | Lemon `#FFE34D` | Wingtips, tail fin and runway edge |
-| Runway | Ink navy `#172044` | Landing strip and cockpit canopy |
+| Body | Lemon `#FFE34D` | Fuselage, inner wings and runway edge |
+| Accent | Cobalt `#244DE8` | Outer wingtips and tails, firefighter propeller and tank |
+| Runway | Ink navy `#172044` | Landing strip, canopies and jet exhaust |
 | Guide arrows | Mint `#52F5BF` | Broad chevrons pointing down the strip |
 | Warning | Coral `#FF6558` | Warning triangle with a navy exclamation mark |
 
-For players who grew up launching foam gliders, the long straight wing, chunky water tank and little delta wing make each plane recognizable at a glance.
-In a dim room the cobalt fuselage can disappear against dark upholstery, leaving the yellow wingtips and tail as the clearest cues to the plane’s bank.
+The chunky, matte shapes are for players who remember launching foam gliders and want that toy to fly across their own living room. On pale tile in strong daylight, the yellow body can lose its outline, especially when the glider is seen edge-on.
+
+[Build sheet — dimensions, parts and placement](build-sheet.md)
