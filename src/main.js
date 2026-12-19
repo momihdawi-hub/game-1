@@ -27,7 +27,7 @@ async function load() {
     content = await loadContent(BASE, (v) => ui.busy(v * 0.8));
     if (!content.missions.length && BASE !== SPARE) content = await loadContent(SPARE, (v) => ui.busy(v * 0.8));
     if (!content.missions.length) throw new Error('no missions');
-    build(); ui.busy(1); home(); requestAnimationFrame(frame);
+    build(); ui.busy(0.9); home(); await render.warm?.(); ui.busy(1); requestAnimationFrame(frame);
   } catch (e) { console.error(e); ui.error(navigator.onLine === false ? 'offline' : 'loading', () => location.reload()); }
 }
 
@@ -51,7 +51,7 @@ function prepare(def) {
   const needs = (def.steps || []).some((id) => ['water', 'fire'].includes(world.spots[id]?.kind));
   game = createSession(def, world, { plane: needs || !own || own.locked ? def.plane : def.plane || own.type });
   usePlane(game.s.type); render.effects.clear(); pending = null; showAt = 0;
-  for (const q of game.mission.steps) if (q.kind === 'fire') render.effects.fire(q.id, q.spot);
+  for (const q of game.mission.steps) { if (q.kind === 'fire') render.effects.fire(q.id, q.spot); if (q.kind === 'parcel') render.effects.parcel('wait', q.spot); }
 }
 
 // ---------- screens ----------
@@ -103,7 +103,7 @@ function happen(e) {
   else if (e.type === 'touch') { sound.play(e.sink > 3 ? 'land-hard' : 'land-soft'); fx.puff({ x: s.x, y: s.y - 0.4, z: s.z }, 6 + Math.min(10, e.sink * 3)); chase.shake(Math.min(1, e.sink / 6)); }
   else if (e.type === 'scoop') fx.splash(e);
   else if (e.type === 'splash') { fx.drops(s); fx.splash(e); fx.douse(e.spot); }
-  else if (e.type === 'pickup') fx.parcel(true); else if (e.type === 'drop') fx.parcel(false);
+  else if (e.type === 'pickup') fx.parcel(true); else if (e.type === 'drop') fx.parcel(false, e);
   if (e.type === 'step') ui.toast(e.kind, 'step');
   if (e.type === 'complete') ui.toast('land-now', 'good');
   if (e.type === 'hurry') ui.toast(`hurry-${e.stars}`, 'warn');

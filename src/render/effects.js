@@ -32,7 +32,8 @@ export function createEffects({ THREE, scene, palette, shared }) {
     },
     splash(p) {
       for (let i = amount(26); i--;) { const a = rnd() * 6.283, k = 1.2 + rnd() * 3.2; add(drop, near(p, 0.5, 0.1), Math.cos(a) * k, 4 + rnd() * 5.5, Math.sin(a) * k, 0.08 + rnd() * 0.17, i % 3 ? WET : FOAM, 1, 0.75 + rnd() * 0.4, p.y); }
-      for (let i = 0; i < 3; i++) add(ripple, near(p, 0.2, 0.12), 0, 0, 0, 0.7 + i * 0.5, FOAM, 0.9, 0.7 + i * 0.3);
+      if (!fires.list.some((f) => f.id !== null && Math.abs(f.x - p.x) + Math.abs(f.z - p.z) < 1))       // rings on water, not round a candle
+        for (let i = 0; i < 3; i++) add(ripple, near(p, 0.2, 0.12), 0, 0, 0, 0.7 + i * 0.5, FOAM, 0.9, 0.7 + i * 0.3);
       for (let i = amount(6); i--;) add(dust, near(p, 0.8, 0.3), spread(2), 1 + rnd() * 2, spread(2), 0.35 + rnd() * 0.35, FOAM, 0.4, 0.6);
     },
 /** Dust at the wheels: low, thin, left behind, gone in about half a second. */
