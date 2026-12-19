@@ -26,6 +26,16 @@ wingtips and tails.** Cobalt on the navy runway was hard to see at landing, and
 blue with yellow tips is close to a real military display team. The house is
 warm, bright and slightly toy-like. The plane must stand out in every room.
 
+## Made for a phone
+
+The game is played on a phone held upright, about 390 by 700 points. Computers
+do not matter.
+
+- Every thing in a room must read at thumb size: big shapes, clear colours, no
+  fine detail. The screen is narrow, so use height: shelves, lamps, curtains.
+- Interface pictures work at 60 points wide. Thumbs cover the bottom corners.
+- Keep it light: a phone on mobile data loads all of it.
+
 ## Rules for the files
 
 Copy the form of `docs/v3/example/`. Positions, doors and room sizes come from

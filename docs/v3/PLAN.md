@@ -6,20 +6,23 @@ You are a toy plane in a giant house. Take off from a runway on the living-room
 rug, fly through the hall, scoop water from the kitchen sink, put out a candle,
 slip out of the window and land on a garden table.
 
-It is a normal 3D game in the browser, for phone and computer. AR is a second
-button: the same plane and landing, in the player's own room.
+It is a normal 3D game in the **phone** browser. Phone only: no keyboard, no
+computer layout. A computer just shows the link to open on a phone. AR is a
+second button: the same plane and landing, in the player's own room.
 
 **Wow means:** beautiful on the first screen, flying within 10 seconds of
 tapping Play, and a landing people want to repeat.
 
 ## Flying
 
-| | Phone | Computer |
-|---|---|---|
-| Steer | Thumb anywhere on the left: a stick appears there | Arrow keys or WASD |
-| Speed | Automatic. Hold right: boost. Second button: brake | Shift, Space |
-| Job (water, parcel) | Automatic when close enough | Automatic |
-| Option | Tilt steering, inverted up and down | Inverted up and down |
+Held upright in one hand. Turning the phone sideways also works.
+
+| | |
+|---|---|
+| Steer | Put a thumb anywhere and drag. Up climbs, down dives, sides turn |
+| Speed | Automatic. A boost button and a brake button, bottom corners |
+| Job (water, parcel) | Automatic when close enough |
+| Options | Tilt the phone to steer; up and down reversed; buttons left or right |
 
 Arcade flying. Turning banks by itself, letting go levels the plane, a light
 bump bounces and a hard one costs time. It never traps the player. Landing keeps
@@ -36,14 +39,14 @@ Claude builds everything that moves and decides: `src/`, `index.html`, `tests/`,
 | # | Job | Files |
 |---|---|---|
 | 1 | Flight feel | `src/flight/` |
-| 2 | Touch, keys, tilt | `src/input/` |
+| 2 | Thumb steering and tilt | `src/input/` |
 | 3 | Chase camera that never enters a wall | `src/camera/` |
 | 4 | House shell, loading, collision | `src/world/` |
 | 5 | Missions, stars, unlocks, saving | `src/missions/` |
 | 6 | Take-off, landing, score, replay | `src/landing/` |
 | 7 | Light, shadows, water, smoke, frame rate | `src/render/` |
 | 8 | Menus, in-flight display, settings | `src/ui/`, `index.html` |
-| 9 | AR mode | `src/ar/` |
+| 9 | AR mode | `src/ar/`, `ar.html` |
 | 10 | Robot pilot that plays all missions, and tries to break them | `tests/` |
 
 ### ChatGPT's ten

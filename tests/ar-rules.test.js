@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, scoreLanding, wrap, dirOf, flat, AHEAD } from '../src/flight.js';
+import { Game, scoreLanding, wrap, dirOf, flat, AHEAD } from '../src/ar/rules.js';
 
 const cam = (x, y, z, heading = 0, pitch = 0) => { const d = dirOf(heading); return { x, y, z, f: { x: d.x * Math.cos(pitch), y: Math.sin(pitch), z: d.z * Math.cos(pitch) } }; };
 const DOWN = -0.9;

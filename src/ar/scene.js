@@ -1,6 +1,6 @@
 // Everything you see in the air and on the floor. Placeholder shapes until the art style is chosen.
 import * as THREE from 'three';
-import { RUNWAY, dirOf, flat } from './flight.js';
+import { RUNWAY, dirOf, flat } from './rules.js';
 
 const C = { body: 0xff5a3c, wing: 0xffffff, dark: 0x1d2440, runway: 0x27305a, mark: 0xffffff, guide: 0x18d8ff, go: 0xffd23c };
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, flatShading: true, ...o });

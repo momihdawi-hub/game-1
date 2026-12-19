@@ -1,6 +1,6 @@
-import { Game, MIN_AIRPORT_GAP, flat, headingOf, wrap } from './flight.js';
+import { Game, MIN_AIRPORT_GAP, flat, headingOf, wrap } from './rules.js';
 import { View } from './scene.js';
-import { askMotion, startAR, startSim } from './ar.js';
+import { askMotion, startAR, startSim } from './engine.js';
 import * as sound from './sound.js';
 
 const $ = (id) => document.getElementById(id), game = new Game();

@@ -1,6 +1,6 @@
 # Toy plane game: rules for both agents
 
-A casual 3D flying game in the browser, for phone and computer. Worldwide
+A casual 3D flying game in the phone browser. Phone only, held upright. Worldwide
 audience, ages 13+, English UI. You are a toy plane in a giant house. Take off,
 do a job on the way, land somewhere surprising. AR is a second mode.
 **The landing is the moment that matters.** The plan is `docs/v3/PLAN.md`.
@@ -9,7 +9,7 @@ do a job on the way, land somewhere surprising. AR is a second mode.
 
 | Agent | Writes only in |
 |---|---|
-| Claude | `index.html`, `src/`, `tests/`, `tools/`, `docs/`, `package.json` |
+| Claude | `index.html`, `ar.html`, `src/`, `tests/`, `tools/`, `docs/`, `package.json` |
 | ChatGPT | `content/`, `art/`, `store/`, `reviews/` |
 
 Mohanad decides, tests on his iPhone, and merges into `main`. Claude combines
