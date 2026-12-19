@@ -27,7 +27,7 @@ async function load() {
     content = await loadContent(BASE, (v) => ui.busy(v * 0.8));
     if (!content.missions.length && BASE !== SPARE) content = await loadContent(SPARE, (v) => ui.busy(v * 0.8));
     if (!content.missions.length) throw new Error('no missions');
-    build(); ui.busy(0.9); home(); await render.warm?.(); ui.busy(1); requestAnimationFrame(frame);
+    build(); ui.busy(0.9); home(); await Promise.race([render.warm?.(), new Promise((go) => setTimeout(go, 4000))]); ui.busy(1); requestAnimationFrame(frame);
   } catch (e) { console.error(e); ui.error(navigator.onLine === false ? 'offline' : 'loading', () => location.reload()); }
 }
 
@@ -136,7 +136,7 @@ function view() {
   if (q) {
     const way = game.guide?.active ? [q] : game.mission.route(s), to = way[0] || q;
     eye.set(to.x, to.y, to.z).project(render.camera); const back = eye.z > 1, x = back ? -eye.x : eye.x, y = back ? -eye.y : eye.y;
-    target = { kind: q.kind, distance: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), angle: Math.atan2(y, x), off: back || Math.abs(x) > 0.92 || Math.abs(y) > 0.92 };
+    target = { kind: q.kind, distance: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), angle: Math.atan2(y, x), off: !game.guide?.active && (back || Math.abs(x) > 0.92 || Math.abs(y) > 0.92) };
   }
   return { time: game.mission.time, gold: chosen.gold, silver: chosen.silver, step: game.mission.step, steps: game.mission.steps.length, target, hint: game.guide?.hint || null, guide: game.guide, speed: s.speed, height: s.y - 0.5 - floorY, mode: s.mode, landing: game.landing.phase };
 }
