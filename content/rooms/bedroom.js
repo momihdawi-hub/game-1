@@ -1,0 +1,46 @@
+// The bedroom is a make-believe spaceport with a plush pilot in a cardboard rocket.
+const place = (name, x, y, z, ry = 0) => ({ model: 'bed-' + name, x, y, z, ry });
+
+export default {
+  look: { floor: 'rug.webp', wall: 'lavender', ceiling: 'cream' },
+  items: [
+    place('bunk', -22.5, 0, -7),
+    place('pillow', -22.5, 5.4, -16),
+    place('quilt', -22.5, 5.4, -4),
+    place('rocket', 1, 0, -19),
+    place('rabbit', 1, 9.3, -19),
+    place('desk', 14, 0, 0),
+    place('moon', 0, 13, -24.8),
+    place('cloud', -17, 16, -24.7),
+    place('cloud', 19, 13, -24.7),
+    place('cloud', -29.7, 16, -7, 90),
+    place('cloud', 29.7, 17, 12, -90),
+    place('tower', 26, 0, -19),
+    place('shelf', 27, 0, 5, -90),
+    place('books', 27, 5.5, 5, -90),
+    place('books', 27, 11, 3, -90),
+    place('cube', 27, 11, 9, -90),
+    place('tower', -26, 0, 14),
+    place('shelf', -20.5, 0, 22, 180),
+    place('books', -20.5, 5.5, 22, 180),
+    place('ball', 2, 0, 11),
+    place('cube', 24, 0, 18, 14),
+    place('cube', 3, 0, -6, 12),
+    place('cube', 3, 3.2, -6, -5),
+    place('cube', 1.5, 0, -1, 24),
+    place('cube', 22, 0, -13, -18),
+  ],
+  runways: {
+    carpet: { x: -9, y: 0, z: 0, heading: 0, length: 18, width: 5.5 },
+    desk: { x: 14, y: 7.6, z: 0, heading: 180, length: 18, width: 5.5 },
+  },
+  spots: {
+    tunnel: { kind: 'ring', x: 14, y: 3.4, z: 0, r: 2.4 },
+    moon: { kind: 'sight', x: 1, y: 14, z: -12, r: 3.5 },
+    delivery: { kind: 'pad', x: -22, y: 8, z: -4, r: 3.5 },
+    mail: { kind: 'parcel', x: 21, y: 12, z: 6, r: 3 },
+    dream: { kind: 'ring', x: -21, y: 12, z: -14, r: 3.4 },
+    tower: { kind: 'ring', x: 23, y: 14, z: -14, r: 3.2 },
+    launch: { kind: 'ring', x: 0, y: 10, z: 14, r: 3.8 },
+  },
+};

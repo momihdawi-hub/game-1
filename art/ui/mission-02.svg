@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Table tunnel" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="edge"><path d="M16 1H79L99 21V83Q99 99 83 99H17Q1 99 1 83V17Q1 1 16 1Z"/></clipPath></defs>
+<g clip-path="url(#edge)">
+<path d="M0 0H100V100H0Z" fill="#F1C982"/>
+<circle cx="51" cy="34" r="32" fill="#FFF3DC"/>
+<path d="M0 61Q58 52 100 61V100H0Z" fill="#D78467"/>
+<path d="M21 39 15 84M79 39 85 84" fill="none" stroke="#82553F" stroke-width="10"/>
+<path d="M9 31H91V44H9Z" fill="#C98F5B" stroke="#67443B" stroke-width="3"/>
+<path d="M14 35H86" fill="none" stroke="#DAAD76" stroke-width="4"/>
+<g transform="translate(49 65) rotate(25) scale(0.47) translate(-50 -50)">
+<path d="M47 34 6 38Q3 38 3 42V47L47 46Z" fill="#FFE34D" stroke="#172044" stroke-width="3"/>
+<path d="M15 37 6 38Q3 38 3 42V47L15 46.7Z" fill="#244DE8" stroke="#172044" stroke-width="2"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M47 34 6 38Q3 38 3 42V47L47 46Z" fill="#FFE34D" stroke="#172044" stroke-width="3"/>
+<path d="M15 37 6 38Q3 38 3 42V47L15 46.7Z" fill="#244DE8" stroke="#172044" stroke-width="2"/>
+</g>
+<path d="M50 71 33 75Q30 76 30 82L50 83 70 82Q70 76 67 75Z" fill="#244DE8" stroke="#172044" stroke-width="3"/>
+<path d="M50 9C39 15 44 45 46 55L47 83H53L54 55C56 45 61 15 50 9Z" fill="#FFE34D" stroke="#172044" stroke-width="3"/>
+<path d="M50 23Q44 25 46 38Q50 42 54 38Q56 25 50 23" fill="#172044"/>
+<path d="M50 60 47 83Q50 88 53 83Z" fill="#244DE8" stroke="#172044" stroke-width="2"/>
+</g>
+<g transform="translate(27 20) scale(0.75)">
+<path d="M0 -10 3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3Z" fill="#CF777C"/>
+</g>
+<path d="M1 80Q3 94 20 94H86L100 86V100H0Z" fill="#172044" opacity=".16"/>
+</g></svg>

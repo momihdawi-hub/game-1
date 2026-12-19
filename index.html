@@ -2,56 +2,185 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Room to Room: AR plane prototype</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Snap-Fit Flyers</title>
+<meta name="description" content="Fly a toy plane through a giant house. Plays in your phone's browser.">
+<meta name="theme-color" content="#244DE8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snap-Fit Flyers">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="art/ui/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="art/ui/app-icon-180.png">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.min.js"}}</script>
+<!-- preload -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.core.min.js" crossorigin>
+<link rel="modulepreload" href="src/main.js">
+<link rel="modulepreload" href="src/world/content.js">
+<link rel="modulepreload" href="src/world/house.js">
+<link rel="modulepreload" href="src/world/index.js">
+<link rel="modulepreload" href="src/world/collide.js">
+<link rel="modulepreload" href="src/world/brush.js">
+<link rel="modulepreload" href="src/world/shell.js">
+<link rel="modulepreload" href="src/render/index.js">
+<link rel="modulepreload" href="src/render/light.js">
+<link rel="modulepreload" href="src/render/quality.js">
+<link rel="modulepreload" href="src/render/effects.js">
+<link rel="modulepreload" href="src/render/air.js">
+<link rel="modulepreload" href="src/render/pool.js">
+<link rel="modulepreload" href="src/render/guides.js">
+<link rel="modulepreload" href="src/camera/index.js">
+<link rel="modulepreload" href="src/camera/math.js">
+<link rel="modulepreload" href="src/flight/index.js">
+<link rel="modulepreload" href="src/input/index.js">
+<link rel="modulepreload" href="src/input/shape.js">
+<link rel="modulepreload" href="src/input/style.js">
+<link rel="modulepreload" href="src/missions/index.js">
+<link rel="modulepreload" href="src/missions/steps.js">
+<link rel="modulepreload" href="src/missions/route.js">
+<link rel="modulepreload" href="src/missions/progress.js">
+<link rel="modulepreload" href="src/ui/index.js">
+<link rel="modulepreload" href="src/ui/screens.js">
+<link rel="modulepreload" href="src/ui/html.js">
+<link rel="modulepreload" href="src/ui/icons.js">
+<link rel="modulepreload" href="src/ui/text.js">
+<link rel="modulepreload" href="src/ui/hud.js">
+<link rel="modulepreload" href="src/ui/style.js">
+<link rel="modulepreload" href="src/sound.js">
+<link rel="modulepreload" href="src/session.js">
+<link rel="modulepreload" href="src/landing/index.js">
+<link rel="modulepreload" href="src/landing/replay.js">
+<link rel="modulepreload" href="src/landing/words.js">
+<link rel="modulepreload" href="content/palette.js">
+<link rel="modulepreload" href="content/rooms/bedroom.js">
+<link rel="modulepreload" href="content/rooms/garden.js">
+<link rel="modulepreload" href="content/rooms/hall.js">
+<link rel="modulepreload" href="content/rooms/kitchen.js">
+<link rel="modulepreload" href="content/rooms/living.js">
+<link rel="modulepreload" href="content/planes/firefighter.js">
+<link rel="modulepreload" href="content/planes/glider.js">
+<link rel="modulepreload" href="content/planes/jet.js">
+<link rel="modulepreload" href="content/models/bed-ball.js">
+<link rel="modulepreload" href="content/models/bed-books.js">
+<link rel="modulepreload" href="content/models/bed-bunk.js">
+<link rel="modulepreload" href="content/models/bed-cloud.js">
+<link rel="modulepreload" href="content/models/bed-cube.js">
+<link rel="modulepreload" href="content/models/bed-desk.js">
+<link rel="modulepreload" href="content/models/bed-moon.js">
+<link rel="modulepreload" href="content/models/bed-pillow.js">
+<link rel="modulepreload" href="content/models/bed-quilt.js">
+<link rel="modulepreload" href="content/models/bed-rabbit.js">
+<link rel="modulepreload" href="content/models/bed-rocket.js">
+<link rel="modulepreload" href="content/models/bed-shelf.js">
+<link rel="modulepreload" href="content/models/bed-tower.js">
+<link rel="modulepreload" href="content/models/kitchen-bowl.js">
+<link rel="modulepreload" href="content/models/kitchen-cake.js">
+<link rel="modulepreload" href="content/models/kitchen-counter.js">
+<link rel="modulepreload" href="content/models/kitchen-eggs.js">
+<link rel="modulepreload" href="content/models/kitchen-fridge.js">
+<link rel="modulepreload" href="content/models/kitchen-herb.js">
+<link rel="modulepreload" href="content/models/kitchen-island.js">
+<link rel="modulepreload" href="content/models/kitchen-jar.js">
+<link rel="modulepreload" href="content/models/kitchen-kettle.js">
+<link rel="modulepreload" href="content/models/kitchen-pendant.js">
+<link rel="modulepreload" href="content/models/kitchen-range.js">
+<link rel="modulepreload" href="content/models/kitchen-shelf.js">
+<link rel="modulepreload" href="content/models/kitchen-sink.js">
+<link rel="modulepreload" href="content/models/kitchen-stool.js">
+<link rel="modulepreload" href="content/models/kitchen-sun.js">
+<link rel="modulepreload" href="content/models/kitchen-tap.js">
+<link rel="modulepreload" href="content/models/lounge-alps.js">
+<link rel="modulepreload" href="content/models/lounge-books.js">
+<link rel="modulepreload" href="content/models/lounge-bowl.js">
+<link rel="modulepreload" href="content/models/lounge-candle.js">
+<link rel="modulepreload" href="content/models/lounge-captain.js">
+<link rel="modulepreload" href="content/models/lounge-chest.js">
+<link rel="modulepreload" href="content/models/lounge-clock.js">
+<link rel="modulepreload" href="content/models/lounge-curtain.js">
+<link rel="modulepreload" href="content/models/lounge-lamp.js">
+<link rel="modulepreload" href="content/models/lounge-palm.js">
+<link rel="modulepreload" href="content/models/lounge-pennant.js">
+<link rel="modulepreload" href="content/models/lounge-pillow.js">
+<link rel="modulepreload" href="content/models/lounge-rug.js">
+<link rel="modulepreload" href="content/models/lounge-sofa.js">
+<link rel="modulepreload" href="content/models/lounge-stand.js">
+<link rel="modulepreload" href="content/models/lounge-table.js">
+<link rel="modulepreload" href="content/models/yard-bath.js">
+<link rel="modulepreload" href="content/models/yard-boots.js">
+<link rel="modulepreload" href="content/models/yard-console.js">
+<link rel="modulepreload" href="content/models/yard-fence.js">
+<link rel="modulepreload" href="content/models/yard-parasol.js">
+<link rel="modulepreload" href="content/models/yard-portrait.js">
+<link rel="modulepreload" href="content/models/yard-pot.js">
+<link rel="modulepreload" href="content/models/yard-runner.js">
+<link rel="modulepreload" href="content/models/yard-shade.js">
+<link rel="modulepreload" href="content/models/yard-snail.js">
+<link rel="modulepreload" href="content/models/yard-stone.js">
+<link rel="modulepreload" href="content/models/yard-table.js">
+<link rel="modulepreload" href="content/models/yard-tree.js">
+<!-- /preload -->
 <style>
-:root{--ink:#1d2440;--sky:#18b8ee;--go:#ffd23c;--red:#ff5a3c}
-*{box-sizing:border-box}[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font:600 17px/1.4 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-button{font:inherit;font-weight:800;font-size:19px;color:var(--ink);background:#fff;border:0;border-radius:18px;min-height:58px;padding:8px 22px;touch-action:manipulation}
-button.main{background:var(--go)}button:disabled{opacity:.45}button:focus-visible{outline:4px solid var(--ink)}
-.page{position:fixed;inset:0;overflow:auto;display:grid;align-content:center;gap:16px;padding:calc(20px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));max-width:480px;margin:auto}
-h1{font-size:46px;line-height:1;margin:0;letter-spacing:-1px}h2{margin:0;font-size:27px;line-height:1.15}p{margin:0}
-.page ul{margin:0;padding:16px 18px 16px 36px;background:#fff;border-radius:20px}.page small{font-weight:500;opacity:.85}.page a{color:inherit}
-#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
-#hud button{pointer-events:auto}
-#msg,#note{background:#fff;border-radius:18px;padding:11px 18px;text-align:center;max-width:420px;font-size:18px;box-shadow:0 3px 14px #0003}
-#note{background:var(--ink);color:#fff}
-#arrow{width:76px;height:76px;fill:var(--go);stroke:var(--ink);stroke-width:3;margin-top:6px}
-#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0006}
-.grow{flex:1}#act{width:100%;max-width:420px;background:var(--go);font-size:22px;min-height:66px}
-#drift{min-height:46px;font-size:16px}
-#card{pointer-events:auto;background:#fff;border-radius:26px;padding:20px;width:100%;max-width:400px;display:grid;gap:12px;text-align:center;box-shadow:0 10px 40px #0005}
-#total{font-size:60px;line-height:1;font-weight:900}#stars{display:flex;justify-content:center;gap:8px}
-#stars i{width:38px;height:38px;background:#dfe3ee;clip-path:polygon(50% 0,63% 34%,100% 36%,71% 59%,81% 96%,50% 75%,19% 96%,29% 59%,0 36%,37% 34%)}#stars i.on{background:var(--go)}
-#rows{display:grid;gap:6px}#rows div{display:grid;grid-template-columns:88px 1fr 52px;gap:10px;align-items:center;text-align:left;font-size:16px}#rows b{text-align:right}meter{width:100%;height:14px}
-.two{display:flex;gap:10px}.two button{flex:1;padding:8px}#card button{background:#e9edf6}#card button.main{background:var(--go)}
-#reportText{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;font:13px/1.4 ui-monospace,monospace;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#244DE8;color:#FFF3DC;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view,#controls{position:fixed;left:0;top:0;width:100%;height:100%}#view{display:block;touch-action:none}
+/* Loading, before any script: the same look as src/ui/style.js */
+#ui{position:fixed;inset:0;z-index:2;pointer-events:none;font:700 17px/1.3 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+.boot{position:absolute;inset:0;background:#244DE8;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;pointer-events:auto}
+.boot p{margin:0}.boot img{display:block;width:100%;height:100%;object-fit:contain}.boot .logo{display:block;width:min(88vw,400px);height:min(31vw,141px)}.boot .art{display:block;height:100%}
+.strip{box-sizing:border-box;position:relative;width:100%;height:60px;margin:64px 0 22px;background:#172044;border:solid #FFF3DC;border-width:4px 0}
+.strip i{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:repeating-linear-gradient(90deg,#FFF3DC59 0 22px,transparent 22px 44px)}
+.strip b{position:absolute;top:50%;left:8%;width:112px;height:112px;margin:-56px;animation:ui-hover 1.4s ease-in-out infinite alternate}.strip .art{transform:rotate(42deg)}
+.bootText{font-size:22px;font-weight:800;min-height:30px;text-align:center}
+.boot .stopped{font-size:19px;line-height:1.35;max-width:310px;padding:0 20px;margin-top:8px;text-align:center}
+.boot a{display:inline-block;margin-top:22px;padding:16px 30px;background:#FFE34D;color:#172044;border:4px solid #172044;border-radius:22px;box-shadow:0 6px 0 #172044;font-size:22px;font-weight:800;text-decoration:none}
+@keyframes ui-hover{from{transform:translateX(-8px)}to{transform:translateX(26px)}}
+@media (orientation:landscape) and (max-height:480px){.boot .logo{width:250px;height:88px}.strip{margin:40px 0 12px}}
+@media (prefers-reduced-motion:reduce){.strip b{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="view"></canvas>
-<main id="home" class="page">
-<h1>Room to Room</h1>
-<p>Fly a small plane through your home. Walking steers it. Lowering the phone lands it.</p>
-<ul><li>Turn on the lights and clear the floor.</li><li>Walk slowly. Stay away from stairs.</li><li>Allow motion and camera when asked. Pictures stay on your phone.</li></ul>
-<p id="desk" hidden>Open this page on a phone to play. <a href="?sim">Try the desk version</a>.</p>
-<p id="keys" hidden>Desk version. Drag to look, W A S D to walk, Q to lower the phone, E to raise it.</p>
-<button id="start" class="main">Start</button>
-<button id="report" hidden>Copy my test results</button>
-<div id="reportText" hidden></div>
-<small>Prototype for testing. AR by the <a href="https://8thwall.org">8th Wall</a> engine, © 2026 Niantic Spatial, Inc., used under the <a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License</a>.</small>
-</main>
-<section id="error" class="page" hidden><h2>AR could not start</h2><p id="errorText"></p><button id="reload" class="main">Reload</button><small id="errorCode"></small></section>
-<section id="hud" hidden>
-<div id="msg" role="status"></div><div id="note" role="status" hidden></div>
-<svg id="arrow" viewBox="0 0 60 60" hidden><path d="M30 5 52 31H38V54H22V31H8z"/></svg>
-<div id="cross"></div><div class="grow"></div>
-<div id="card" hidden><h2 id="title"></h2><div id="stars" role="img"></div><div id="total"></div><div id="rows"></div><div class="two"><button id="again">Land again</button><button id="next" class="main">Fly back</button></div></div>
-<button id="drift">Measure drift</button><button id="act"></button>
-</section>
-<script type="module" src="src/main.js"></script>
+<div id="controls"></div>
+<div id="ui">
+<div class="boot" id="boot">
+<span class="logo"><span class="art has"><img src="art/ui/logo.svg" alt="Snap-Fit Flyers"></span></span>
+<div class="strip" role="progressbar" aria-label="Opening the house" aria-valuemin="0" aria-valuemax="100"><i></i><b><span class="art has"><img src="art/ui/firefighter.svg" alt=""></span></b></div>
+<p class="bootText" role="status">Opening the house</p>
+<noscript><p class="stopped">This game needs JavaScript. Turn it on in your browser settings, then open this page again.</p></noscript>
+</div>
+</div>
+<script>
+// Old, plain JavaScript on purpose: it must run where the game cannot, and say why.
+(function () {
+  var boot = document.getElementById('boot'), stopped = false
+  function stop(title, text, final) {
+    if (stopped || !document.body.contains(boot)) return
+    stopped = true
+    var p = document.createElement('p'), a = document.createElement('a')
+    boot.querySelector('.bootText').textContent = title
+    boot.querySelector('.strip').style.display = 'none'
+    p.className = 'stopped'; p.textContent = text; boot.appendChild(p)
+    if (!final) { a.textContent = 'Try again'; a.href = location.href; a.onclick = function () { location.reload(); return false }; boot.appendChild(a) }
+  }
+  function broken() {
+    if (navigator.onLine === false) stop('You are offline', 'Connect to the internet and try again. Your stars are safe.')
+    else stop('Part of the house is missing', 'The download stopped. Check your connection and try again.')
+  }
+  if (!window.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('importmap'))
+    return stop('This browser is too old', 'Update your phone to iOS 16.4 or newer, or open this page in a newer browser.', true)
+  var gl = null
+  try { gl = document.createElement('canvas').getContext('webgl2') } catch (e) {}
+  if (!gl) return stop('No 3D on this browser', 'Open this page in Safari or Chrome, and update your phone if it is an old version.', true)
+  var free = gl.getExtension('WEBGL_lose_context'); if (free) free.loseContext()
+
+  var main = document.createElement('script')
+  main.type = 'module'; main.src = 'src/main.js'; main.onerror = broken
+  // A module that throws while starting, before the game can show its own message
+  window.addEventListener('error', function () { if (!boot.classList.contains('real')) broken() })
+  setTimeout(function () { if (!boot.classList.contains('real') && !stopped) boot.querySelector('.bootText').textContent = 'Still opening. Slow connection.' }, 12000)
+  document.body.appendChild(main)
+})()
+</script>
 </body>
 </html>
