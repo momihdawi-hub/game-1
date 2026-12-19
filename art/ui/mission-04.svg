@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Bedroom mail" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="edge"><path d="M16 1H79L99 21V83Q99 99 83 99H17Q1 99 1 83V17Q1 1 16 1Z"/></clipPath></defs>
+<g clip-path="url(#edge)">
+<path d="M0 0H100V100H0Z" fill="#ADA1CA"/>
+<circle cx="51" cy="34" r="32" fill="#FFF3DC"/>
+<path d="M0 61Q58 52 100 61V100H0Z" fill="#65789E"/>
+<path d="M14 68Q9 31 22 28Q39 23 28 66M75 68Q90 25 79 26Q66 23 66 66" fill="#FFF3DC" stroke="#784B69" stroke-width="4"/>
+<path d="M24 40 49 29 76 40V68L50 81 24 68Z" fill="#DAAD76" stroke="#67443B" stroke-width="3"/>
+<path d="M24 40 50 52 76 40M50 52V79" fill="none" stroke="#67443B" stroke-width="3"/>
+<path d="M38 35 64 46V71" fill="none" stroke="#A24D63" stroke-width="7"/>
+<g transform="translate(51 17) scale(0.8)">
+<path d="M0 -10 3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3Z" fill="#784B69"/>
+</g>
+<path d="M1 80Q3 94 20 94H86L100 86V100H0Z" fill="#172044" opacity=".16"/>
+</g></svg>

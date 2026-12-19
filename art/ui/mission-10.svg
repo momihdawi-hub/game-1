@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Water rescue" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="edge"><path d="M16 1H79L99 21V83Q99 99 83 99H17Q1 99 1 83V17Q1 1 16 1Z"/></clipPath></defs>
+<g clip-path="url(#edge)">
+<path d="M0 0H100V100H0Z" fill="#368481"/>
+<circle cx="51" cy="34" r="32" fill="#FFF3DC"/>
+<path d="M0 61Q58 52 100 61V100H0Z" fill="#65789E"/>
+<g transform="translate(29 19) scale(.84)">
+<path d="M21 79Q51 91 79 79" fill="none" stroke="#FFF3DC" stroke-width="10"/>
+<path d="M34 48H66V80H34Z" fill="#CF777C" stroke="#A24D63" stroke-width="3"/>
+<path d="M35 55H46V65Q49 69 52 65V55H65V49H35Z" fill="#FFF3DC"/>
+<path d="M50 8C50 22 32 25 37 39Q40 47 50 47Q76 46 50 8Z" fill="#FF6558"/>
+<path d="M50 43Q41 40 51 27Q61 42 50 43Z" fill="#FFE34D"/>
+</g>
+<g transform="translate(0 5) scale(.86)">
+<path d="M50 10C42 24 25 42 25 56A25 25 0 0 0 75 56C75 42 58 24 50 10Z" fill="#66C9CD" stroke="#368481" stroke-width="4"/>
+<path d="M35 55Q35 68 47 70" fill="none" stroke="#FFF3DC" stroke-width="5"/>
+</g>
+<g transform="translate(73 21) scale(0.72)">
+<path d="M0 -10 3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3Z" fill="#FFE34D"/>
+</g>
+<path d="M1 80Q3 94 20 94H86L100 86V100H0Z" fill="#172044" opacity=".16"/>
+</g></svg>
