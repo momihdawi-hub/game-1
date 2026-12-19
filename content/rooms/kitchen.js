@@ -31,7 +31,7 @@ export default {
     place('jar', -5, 13.5, -28),
     place('bowl', -1, 13.5, -27.6),
     place('jar', 3, 13.5, -28),
-    place('sun', 11, 13, -29.7),
+    place('sun', 24.7, 14, 8, -90),
     place('pendant', 10, 19, -6),
     place('pendant', 10, 19, 6),
     place('stool', 2, 0, -6),
