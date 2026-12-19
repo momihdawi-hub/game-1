@@ -48,6 +48,7 @@ export function createSession(def, world, { plane = def.plane, random = Math.ran
       if (r.finished || r.why === 'crash') { over = r; out.push({ type: 'over', result: r }); }
       else out.push({ type: 'not-yet', why: r.why, result: r });
     }
+    if (!over && s.mode === 'air' && landing.phase === 'done') landing.reset();       // an early landing is over, the next one counts
     const ready = mission.target()?.kind === 'runway' && !over;
     guide = ready ? landing.guide(s) : null;
     if (guide?.active && !saved && s.mode === 'air') saved = { s: copy(s), mission: mission.snapshot?.() };

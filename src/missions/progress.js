@@ -76,6 +76,7 @@ export function createProgress(store = browserStore()) {
     /** Forgets the game, keeps the settings. */
     reset() { data = { ...clean(null), settings: data.settings }; save(); },
     get coins() { return data.coins; }, get stars() { return stars(); }, get plane() { return chosen(); },
+    get picked() { return data.plane && !locked(data.plane) ? data.plane : null; },      // only when the player chose one
     get settings() { return { ...data.settings }; },
     get saved() { return saved; },             // false: the last save was refused, nothing is kept after closing
   };

@@ -27,12 +27,13 @@ async function load() {
     content = await loadContent(BASE, (v) => ui.busy(v * 0.8));
     if (!content.missions.length && BASE !== SPARE) content = await loadContent(SPARE, (v) => ui.busy(v * 0.8));
     if (!content.missions.length) throw new Error('no missions');
+    if (content.missing.some((f) => f.startsWith('rooms/'))) throw new Error('a room is missing');
     build(); ui.busy(0.9); home(); await Promise.race([render.warm?.(), new Promise((go) => setTimeout(go, 4000))]); ui.busy(1); requestAnimationFrame(frame);
   } catch (e) { console.error(e); ui.error(navigator.onLine === false ? 'offline' : 'loading', () => location.reload()); }
 }
 
 function build() {
-  render = createRender({ THREE, canvas: $('view'), palette: content.palette, quality: set().quality, textures: 'art/textures/', onLost: () => ui.error('graphics', () => location.reload()) });
+  render = createRender({ THREE, canvas: $('view'), palette: content.palette, quality: set().quality, textures: 'art/textures/', onLost: () => { state = 'error'; game = null; input?.show(false); sound.engine(0, 0); ui.error('graphics', () => location.reload()); } });
   world = createWorld({ THREE, scene: render.scene, mat: render.mat, surface: render.surface, content });
   render.effects.water?.(Object.values(world.spots).filter((q) => q.kind === 'water'));
   chase = createChase(render.camera); render.camera.near = 0.2; render.camera.far = 420;
@@ -40,16 +41,16 @@ function build() {
   for (const [type, m] of Object.entries(content.planes)) { const g = m.build(THREE, render.mat); g.rotation.order = 'YXZ'; g.visible = false; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); render.scene.add(g); const low = new THREE.Box3().setFromObject(g).min.y; planes[type] = { drop: -0.5 - low, group: g, parts: Object.fromEntries(['prop', 'flame', 'rudder', 'elevator', 'aileronL', 'aileronR'].map((n) => [n, g.getObjectByName(n)]).filter(([, o]) => o)) }; }
   addEventListener('resize', () => render.resize()); render.resize();
   sound.set(set());
-  import(new URL(`${BASE}sounds.js`, document.baseURI).href).then((m) => { if (typeof m.create === 'function') { const now = set(); sound = createSound(m.create); sound.set(now); } }).catch(() => {});
+  import(new URL(`${BASE}sounds.js`, document.baseURI).href).then((m) => { if (typeof m.create === 'function') { const was = sound.awake; sound.dispose(); sound = createSound(m.create); sound.set(set()); if (was) sound.wake(); } }).catch(() => {});
 }
 const calm = () => set().reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function usePlane(type) { const p = planes[type] || Object.values(planes)[0]; if (p === model) return; if (model) model.group.visible = false; model = p; if (model) model.group.visible = true; }
 
 function prepare(def) {
-  chosen = def; const own = progress.planes().find((p) => p.type === progress.plane);
+  chosen = def;
   const needs = (def.steps || []).some((id) => ['water', 'fire'].includes(world.spots[id]?.kind));
-  game = createSession(def, world, { plane: needs || !own || own.locked ? def.plane : def.plane || own.type });
+  game = createSession(def, world, { plane: needs ? def.plane : progress.picked || def.plane });
   usePlane(game.s.type); render.effects.clear(); pending = null; showAt = 0;
   for (const q of game.mission.steps) { if (q.kind === 'fire') render.effects.fire(q.id, q.spot); if (q.kind === 'parcel') render.effects.parcel('wait', q.spot); }
 }
@@ -59,6 +60,7 @@ function refresh() { list = progress.missions(content.missions); return { missio
 function home() { const d = refresh(); state = 'menu'; input?.show(false); prepare(nextOpen()); chase.cut(game.s); chase.shot('title', game.s, null, true); ui.show('title', { ...d, next: chosen }); }
 function brief(def) { refresh(); prepare(list.find((m) => m.id === def.id) || def); state = 'menu'; chase.shot('title', game.s, null, true); ui.show('brief', { ...chosen, plane: game.s.type, jobs: game.mission.steps.map((q) => q.kind) }); }
 function fly() {
+  if (set().tilt) input.askTilt().then((ok) => { if (!ok) { progress.set('tilt', false); input.set(set()); ui.toast('tilt-refused'); } });
   state = 'fly'; ui.show('flying', { first: !progress.stars, title: chosen.title, steps: game.mission.steps.length, side: set().side });
   input.show(true); input.calibrate(); chase.shot('takeoff', game.s); game.go(); sound.play('takeoff');
 }
@@ -66,7 +68,7 @@ function pause() { if (state !== 'fly') return; state = 'pause'; input.show(fals
 function resume() { if (state !== 'pause') return; state = 'fly'; ui.show('flying', { title: chosen.title, steps: game.mission.steps.length, side: set().side, resumed: true }); input.show(true); input.calibrate(); last = 0; }
 function finish() {
   const r = pending; pending = null; state = 'result'; input.show(false);
-  if (r.finished) { progress.record(r); if (r.stars === 3) { render.effects.confetti(game.s); setTimeout(() => { if (state === 'result') sound.play('win'); }, 1500); } }
+  if (r.finished) { if (r.stars === 3) { render.effects.confetti(game.s); setTimeout(() => { if (state === 'result') sound.play('win'); }, 1500); } }
   const d = refresh(), i = index(); chase.shot('result', game.s);
   ui.show('result', { ...r, title: chosen.title, gold: chosen.gold, silver: chosen.silver, canLandAgain: game.canLandAgain(), hasNext: !!list[i + 1] && !list[i + 1].locked, coinsTotal: d.coins });
 }
@@ -91,7 +93,7 @@ function on(action, data) {
 async function change({ key, value }) {
   if (key === 'tilt' && value) { const ok = await input.askTilt(); if (!ok) { ui.toast('tilt-refused'); value = false; } }
   progress.set(key, value); const now = set(); input.set(now); sound.set(now); chase.setReduced(calm()); if (key === 'quality') render.setQuality?.(value);
-  ui.show('settings', { ...refresh(), from: state });
+  if (ui.screen === 'settings') ui.show('settings', { ...refresh(), from: state });
 }
 
 // ---------- flying ----------
@@ -109,7 +111,7 @@ function happen(e) {
   if (e.type === 'hurry') ui.toast(`hurry-${e.stars}`, 'warn');
   if (e.type === 'wrong-runway' && !e.early) ui.toast('wrong-runway', 'warn');
   if (e.type === 'not-yet' && e.why === 'jobs') ui.toast('jobs-first', 'warn');
-  if (e.type === 'over') { pending = e.result; showAt = clock + (e.result.finished ? AFTER : 1.2); input.show(false); if (e.result.finished) chase.shot('landing', s); }
+  if (e.type === 'over') { if (e.result.finished) { refresh(); progress.record(e.result); } pending = e.result; showAt = clock + (e.result.finished ? AFTER : 1.2); input.show(false); if (e.result.finished) chase.shot('landing', s); }
 }
 
 function draw(dt) {

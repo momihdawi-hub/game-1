@@ -132,6 +132,9 @@ export function createUI(root, { on = () => {}, art = 'art/ui/', store = browser
     e.preventDefault()
   }
   const resize = () => hud?.measure()
+  // A second finger gives no click while the first one steers, so Pause listens to the finger itself
+  function finger(e) { if (e.pointerType === 'touch' && e.target.closest?.('[data-act=pause]') && section?.contains(e.target)) { e.preventDefault(); on('pause') } }
+  root.addEventListener('pointerup', finger)
   root.addEventListener('click', click)
   root.addEventListener('keydown', keys)
   addEventListener('resize', resize)

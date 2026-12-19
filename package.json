@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.js",
-    "check": "node tools/check.mjs"
+    "test": "node --test tests/*.test.js && node tools/preload.mjs --check",
+    "check": "node tools/check.mjs",
+    "preload": "node tools/preload.mjs"
   },
   "devDependencies": {
     "three": "^0.183.2"

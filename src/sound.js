@@ -57,12 +57,15 @@ export function createSound(create = make) {
   let ac = null, out = null, kit = null, on = true, music = true;
   const safe = (f) => { try { return f(); } catch (e) { console.warn('Sound:', e.message); } };
   function wake() {
-    if (!ac) safe(() => { const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); const limit = ac.createDynamicsCompressor(); out.connect(limit).connect(ac.destination); out.gain.value = on ? 0.9 : 0; kit = create(ac, out); if (music) kit.music(true); });
+    if (!ac) safe(() => { const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); const limit = ac.createDynamicsCompressor(); out.connect(limit).connect(ac.destination); out.gain.value = 0.9; kit = create(ac, out); if (music) kit.music(true); });
     if (ac && ac.state !== 'running') ac.resume?.().catch(() => {});
   }
-  globalThis.document?.addEventListener('visibilitychange', () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
+  const hide = () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); };
+  globalThis.document?.addEventListener('visibilitychange', hide);
   return {
+    get awake() { return !!ac; },
+    dispose() { document.removeEventListener('visibilitychange', hide); if (kit) safe(() => { kit.music(false); kit.engine(0, 0); }); ac?.close?.().catch(() => {}); ac = kit = null; },
     wake, play: (n) => { if (kit && on) safe(() => kit.play(n)); }, engine: (p, v) => { if (kit) safe(() => kit.engine(on ? p : 0, v)); },
-    set(o) { if ('sound' in o) { on = o.sound; if (out) out.gain.value = on ? 0.9 : 0; } if ('music' in o) { music = o.music; if (kit) safe(() => kit.music(music)); } },
+    set(o) { if ('sound' in o) on = o.sound; if ('music' in o) { music = o.music; if (kit) safe(() => kit.music(music)); } },
   };
 }
