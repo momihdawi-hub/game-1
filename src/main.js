@@ -57,7 +57,7 @@ function prepare(def) {
 // ---------- screens ----------
 function refresh() { list = progress.missions(content.missions); return { missions: list, coins: progress.coins, stars: progress.stars, planes: progress.planes(), plane: progress.plane, settings: set() }; }
 function home() { const d = refresh(); state = 'menu'; input?.show(false); prepare(nextOpen()); chase.cut(game.s); chase.shot('title', game.s, null, true); ui.show('title', { ...d, next: chosen }); }
-function brief(def) { refresh(); prepare(list.find((m) => m.id === def.id) || def); state = 'menu'; chase.shot('title', game.s, null, true); ui.show('brief', { ...chosen, plane: game.s.type }); }
+function brief(def) { refresh(); prepare(list.find((m) => m.id === def.id) || def); state = 'menu'; chase.shot('title', game.s, null, true); ui.show('brief', { ...chosen, plane: game.s.type, jobs: game.mission.steps.map((q) => q.kind) }); }
 function fly() {
   state = 'fly'; ui.show('flying', { first: !progress.stars, title: chosen.title, steps: game.mission.steps.length, side: set().side });
   input.show(true); input.calibrate(); chase.shot('takeoff', game.s); game.go(); sound.play('takeoff');
@@ -66,7 +66,7 @@ function pause() { if (state !== 'fly') return; state = 'pause'; input.show(fals
 function resume() { if (state !== 'pause') return; state = 'fly'; ui.show('flying', { title: chosen.title, steps: game.mission.steps.length, side: set().side, resumed: true }); input.show(true); input.calibrate(); last = 0; }
 function finish() {
   const r = pending; pending = null; state = 'result'; input.show(false);
-  if (r.finished) { progress.record(r); sound.play(r.stars >= 2 ? 'win' : 'star'); if (r.stars === 3) render.effects.confetti(game.s); }
+  if (r.finished) { progress.record(r); if (r.stars === 3) { render.effects.confetti(game.s); setTimeout(() => { if (state === 'result') sound.play('win'); }, 1500); } }
   const d = refresh(), i = index(); chase.shot('result', game.s);
   ui.show('result', { ...r, title: chosen.title, gold: chosen.gold, silver: chosen.silver, canLandAgain: game.canLandAgain(), hasNext: !!list[i + 1] && !list[i + 1].locked, coinsTotal: d.coins });
 }
@@ -74,6 +74,7 @@ function finish() {
 function on(action, data) {
   sound.wake(); if (action !== 'sound') sound.play('tap');
   const go = {
+    sound: () => sound.play(data),
     play: () => brief(nextOpen()),
     missions: () => ui.show('missions', refresh()), mission: () => { const m = list.find((q) => q.id === (data?.id ?? data)); if (m && !m.locked) brief(m); },
     start: fly, pause, resume, home,

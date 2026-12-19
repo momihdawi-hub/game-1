@@ -67,8 +67,8 @@ float wrap=clamp(nl*.62+.38,0.,1.);
 vec3 lit=uSun*beam*smoothstep(-.06,1.,nl)*sh+uKey*wrap*wrap*mix(.35,1.,sh)*ao;
 lit+=mix(uGround,uSky,wn.y*.5+.5)*ao*mix(.8,1.,sh);
 for(int i=0;i<2;i++){vec3 l=uLampAt[i]-vHouse;float d2=dot(l,l);lit+=uLampHue[i]*(clamp(dot(wn,l)/sqrt(d2+.01)*.7+.3,0.,1.)/(1.+d2*.022));}
-if(uRim>.6)lit+=vec3(.17,.17,.18);          // the plane stands out in every room
-float edge=1.-clamp(dot(wn,wv),0.,1.);
+float face=clamp(dot(wn,wv),0.,1.),edge=1.-face;bool hero=uRim>.6;
+if(hero)lit=max(lit*.6+vec3(.36),vec3(.98,.97,.95)*(.74+.16*face+.14*wn.y));     // the plane is never dark: lemon stays lemon from every side
 vec3 shine=uSky*uRim*edge*edge*edge*(wn.y*.4+.6);
 if(uGloss>0.&&wn.y>-.3){vec3 r=reflect(-wv,wn);float fr=uGloss*(.16+.84*edge*edge*edge);shine+=(openAt(vHouse+wn*.05,r,.05,room)*vec3(1.,.95,.84)*1.1+uSky*.18)*fr;}
 #ifdef WAVES
@@ -77,7 +77,7 @@ float tw=pow(max(0.,sin(uTime*(1.5+n*2.5)+n*40.)),18.);shine+=up*vec3(1.)*(tw*sm
 #endif
 // Straight below the plane, on whatever is there. Softer with height, never gone. A pale edge keeps it clear on dark ground.
 float drop=uPlane.y-vHouse.y;
-if(uPlane.w>0.&&drop>.05&&vHouse.y>uPose.w-.7&&wn.y>.15){vec2 d=vHouse.xz-uPlane.xz;float size=1.+drop*.035;
+if(!hero&&uPlane.w>0.&&drop>.05&&vHouse.y>uPose.w-.7&&wn.y>.15){vec2 d=vHouse.xz-uPlane.xz;float size=1.+drop*.035;
 if(dot(d,d)<5.*size){vec2 q=vec2(d.x*uPose.y-d.y*uPose.x,-d.x*uPose.x-d.y*uPose.y)/size;float s=.05+min(drop,14.)*.02,k=shape(q,uPose.z);
 float a=(1.-smoothstep(-s,s,k))*uPlane.w,halo=smoothstep(-s,s,k)*(1.-smoothstep(s,s+.16,k))*uPlane.w;lit*=1.-a*mix(.74,.56,min(drop/12.,1.));shine=shine*(1.-a)+vec3(.8,.95,1.)*halo*.07;}}
 reflectedLight.directDiffuse=diffuseColor.rgb*lit+shine;

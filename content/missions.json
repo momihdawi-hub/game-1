@@ -2,7 +2,7 @@
   {
     "id": "first-lap", "title": "The Rug Club", "plane": "glider",
     "brief": "Lift off, circle the sofa and land back on the rug.",
-    "start": "living/rug", "steps": [], "end": "living/rug", "gold": 34, "silver": 55
+    "start": "living/rug", "steps": [], "end": "living/rug", "gold": 42, "silver": 80
   },
   {
     "id": "double-decker", "title": "Under, Then Over", "plane": "glider",

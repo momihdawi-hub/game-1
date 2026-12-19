@@ -37,6 +37,7 @@ export function createUI(root, { on = () => {}, art = 'art/ui/', store = browser
     // The same screen again, after a setting or a choice of plane: stay where the player was
     const same = screen === name && section, place = same && section.querySelector('.scroll')?.scrollTop, had = same && section.contains(document.activeElement) && document.activeElement.dataset
     const focus = had?.act && `[data-act="${had.act}"][data-arg="${CSS.escape(had.arg ?? '')}"]`
+    if (!same) hush()
     clear()
     name = screen; data = { ...next }
     if (data.missions) data.missions = data.missions.map((m, i) => ({ ...m, picture: pictures[m.id] = `mission-${String(i + 1).padStart(2, '0')}.svg` }))
@@ -135,7 +136,7 @@ export function createUI(root, { on = () => {}, art = 'art/ui/', store = browser
   root.addEventListener('keydown', keys)
   addEventListener('resize', resize)
 
-  /** An id from TOASTS or plain words. kind: 'step', 'good', 'warn' or nothing. */
+  /** An id from TOASTS or plain words; it replaces the one on screen. kind: 'step', 'good', 'warn' or nothing. */
   function toast(id, kind = '') {
     const words = TOASTS[id] ?? String(id)
     clearTimeout(toastTimer)
@@ -143,6 +144,9 @@ export function createUI(root, { on = () => {}, art = 'art/ui/', store = browser
     note.className = `toast on ${kind}`
     toastTimer = setTimeout(() => note.classList.remove('on'), 1300 + words.length * 45)
   }
+
+  // A new screen starts without old news. The same screen again keeps it: "Tilt is blocked" comes just before settings redraw.
+  function hush() { clearTimeout(toastTimer); note.className = 'toast'; note.textContent = '' }
 
   /** Loading, 0 to 1. */
   function busy(p) {
@@ -158,7 +162,7 @@ export function createUI(root, { on = () => {}, art = 'art/ui/', store = browser
 
   return {
     show, toast, busy,
-    hide: clear,
+    hide() { hush(); clear() },
     update(view) { hud?.update(view) },
     hint: (id) => hud?.hint(id) ?? false,
     error(kind, again) { retry = again ?? null; show('error', { kind }) },

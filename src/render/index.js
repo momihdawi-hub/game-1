@@ -53,7 +53,7 @@ export function createRender({ THREE, canvas, palette = {}, quality = 'auto', te
     const key = `${file}|${repeat}`; if (files.has(key)) return files.get(key);
     const base = String(file).replace(/\.\w+$/, ''), c = now.set(FIRST[base] || palette.cream || '#FFF3DC').getHex(THREE.SRGBColorSpace);
     const dot = new THREE.DataTexture(new Uint8Array([c >> 16, (c >> 8) & 255, c & 255, 255]), 1, 1); dot.colorSpace = THREE.SRGBColorSpace; dot.needsUpdate = true;
-    const m = new THREE.MeshLambertMaterial({ map: dot }); m.name = base; m.userData = { rim: 0, gloss: { wood: 0.4, tiles: 0.45 }[base] || 0 }; files.set(key, m);
+    const m = new THREE.MeshLambertMaterial({ map: dot, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });       // a picture frame or a rug that just touches it wins m.name = base; m.userData = { rim: 0, gloss: { wood: 0.4, tiles: 0.45 }[base] || 0 }; files.set(key, m);
     loader.load(textures + (/\.\w+$/.test(file) ? file : `${file}.webp`), (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(repeat); t.anisotropy = 4; m.map = t; dot.dispose(); }, undefined, () => console.warn(`Render: picture ${file} is missing`));
     return m;
   }

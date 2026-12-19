@@ -35,7 +35,11 @@ export function createEffects({ THREE, scene, palette, shared }) {
       for (let i = 0; i < 3; i++) add(ripple, near(p, 0.2, 0.12), 0, 0, 0, 0.7 + i * 0.5, FOAM, 0.9, 0.7 + i * 0.3);
       for (let i = amount(6); i--;) add(dust, near(p, 0.8, 0.3), spread(2), 1 + rnd() * 2, spread(2), 0.35 + rnd() * 0.35, FOAM, 0.4, 0.6);
     },
-    puff(p, n = 8) { for (let i = Math.min(24, amount(n)); i--;) { const a = rnd() * 6.283, k = 1 + rnd() * 2.4; add(dust, near(p, 0.35, 0.12), Math.cos(a) * k, 0.5 + rnd() * 1.1, Math.sin(a) * k, 0.22 + rnd() * 0.3, DUST, 0.85, 0.55 + rnd() * 0.5); } },
+/** Dust at the wheels: low, thin, left behind, gone in about half a second. */
+    puff(p, n = 8) {
+      const s = focus, v = s ? Math.hypot(s.vx, s.vz) : 0, bx = v > 1 ? -s.vx / v : 0, bz = v > 1 ? -s.vz / v : 0;
+      for (let i = Math.min(16, amount(n)); i--;) { const a = rnd() * 6.283, k = 0.5 + rnd() * 1.1, b = rnd() * 0.6; add(dust, put(p.x + bx * b + spread(0.3), p.y + 0.02, p.z + bz * b + spread(0.3)), Math.cos(a) * k + bx * 1.2, 0.1 + rnd() * 0.35, Math.sin(a) * k + bz * 1.2, 0.09 + rnd() * 0.11, DUST, 0.5, 0.35 + rnd() * 0.25); }
+    },
     /** Not needed: update() sees turns and boost in `s`. Kept so a caller may ask. */
     trail() {},
     confetti(p, n = 90) { for (let i = amount(Math.min(n, 120)); i--;) { const a = rnd() * 6.283, k = rnd() * 6; add(confetti, near(p, 0.4, 0.3), Math.cos(a) * k, 6 + rnd() * 8, Math.sin(a) * k, 0.09 + rnd() * 0.09, party[i % party.length], 1, 1.8 + rnd() * 1.6, p.y - 0.45); } },
