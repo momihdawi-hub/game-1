@@ -55,3 +55,34 @@ Events are `{type, ...}`; main drains them every frame.
 Chromium through Playwright for Python is installed; three.js is in `node_modules`.
 Serve the repo on your own port and route nothing to the internet. The machine has
 two cores and no GPU: take few, small pictures (390 x 700), and stop your server.
+
+# Second half
+
+`src/main.js` (lead) owns the loop and these screens' order:
+title → pick mission → fly → result → next. It calls, every frame and in this order:
+`input.read` → `stepFlight` → `landing.touch/update` → `missions.update` → `world.update`
+→ `camera.update` → `effects.update` → `ui.update` → `renderer.render`.
+
+## missions: `src/missions/index.js` (no three.js)
+- `createMission(def, world)` → `{ def, steps:[{id,spot,kind,done}], step, time, state:'wait'|'fly'|'done'|'failed', update(dt, s) → events[], target() → {x,y,z,kind,id}, route(s) → [{x,y,z}…] door points then target, finish(landingResult) → result, reset() }`
+  Time starts at lift-off. Events: `{type:'ring'|'scoop'|'splash'|'pickup'|'drop'|'sight'|'step'|'hurry'|'complete', x,y,z, spot}`.
+  After the last step the target is the `end` runway: `{kind:'runway', id}`.
+- mission result: `{ id, stars 0..3, time, landing, coins, best:{time,stars,total}, isBest, unlocked:[…] }`.
+- `createProgress(store = localStorage)` → `{ missions(list) → [{...def, stars, best, locked}], record(result), coins, planes() , plane, setPlane(type), settings, set(key,value), reset() }`. Never throws when storage is blocked. Key `toy-plane-v3`.
+
+## render: `src/render/index.js`
+- `createRender({ THREE, canvas, palette, quality:'auto'|'low'|'high', textures:base })` →
+  `{ renderer, scene, camera, mat(name), surface(nameOrFile, repeat), resize(), render(), setRoom(id), effects, quality, stats() }`
+- `effects`: `fire(id,{x,y,z,r})` / `douse(id)`, `splash(p)`, `puff(p, n)` dust, `trail(s)`, `confetti(p)`, `drops(from)`, `rings(list)` guide and mission rings `[{x,y,z,heading,r,state}]`, `marker(target|null)`, `arrows(points, s)`, `shadow(s, floorY)`, `water(spots)`, `parcel(...)`, `update(dt, s, camera)`, `clear()`.
+
+## ui: `src/ui/index.js`
+- `createUI(root, { on, art:base })` → `{ show(screen, data), hide(), update(view), toast(text, kind), hint(id), busy(0..1), error(kind, retry) }`
+  Screens: `loading`, `title`, `missions`, `brief`, `flying`, `pause`, `result`, `planes`, `settings`, `error`, `computer`.
+  `view` while flying: `{ time, step, steps, target:{distance, angle, off}, hint, guide, speed, landing }`.
+  `on(action, data)`: `play`, `mission`, `start`, `pause`, `resume`, `retry`, `next`, `home`, `plane`, `setting`, `ar`.
+
+## sound
+`content/sounds.js` from ChatGPT: `create(ac, out)`. Until then `src/sound.js` (lead).
+
+## robot: `tests/robot.js`
+- `flyMission(def, content, options)` → `{ finished, time, landing, bumps, stuck, log }`, real flight, world, missions, landing; no page.
