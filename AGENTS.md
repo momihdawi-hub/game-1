@@ -1,25 +1,27 @@
-# AR plane game: rules for both agents
+# Toy plane game: rules for both agents
 
-A casual AR plane game for iPhone, worldwide audience, ages 13+, English UI.
-The player walks through their home holding the phone. A small toy plane flies
-in front of it. Take off from one airport, do a job on the way, land at another.
-**Walking is the steering.** The landing is the moment that matters.
+A casual 3D flying game in the browser, for phone and computer. Worldwide
+audience, ages 13+, English UI. You are a toy plane in a giant house. Take off,
+do a job on the way, land somewhere surprising. AR is a second mode.
+**The landing is the moment that matters.** The plan is `docs/v3/PLAN.md`.
 
 ## Who owns what
 
 | Agent | Writes only in |
 |---|---|
-| Claude | `index.html`, `src/`, `tests/`, `docs/` |
-| ChatGPT | `art/`, `store/`, `reviews/`, `try/chatgpt/` |
+| Claude | `index.html`, `src/`, `tests/`, `tools/`, `docs/`, `package.json` |
+| ChatGPT | `content/`, `art/`, `store/`, `reviews/` |
 
-Mohanad decides, tests on his iPhone, and merges. If you need a change in a
+Mohanad decides, tests on his iPhone, and merges into `main`. Claude combines
+both teams' work in the branch `v3`. If you need a change in a
 folder you do not own, write the request in your pull request.
 
 ## Working rules
 
 1. One task, one branch, one pull request: `claude/<task>` or `chatgpt/<task>`.
    Never push to `main`.
-2. Your task is the newest file for you in `docs/tasks/`. Do only that task.
+2. Your task is in `docs/v3/`. Work from the branch `v3` and open pull requests
+   into `v3`. Do only your task.
 3. The agent that did not write a pull request reviews it.
 4. Everything is original. No real airlines, aircraft makers, logos, military
    insignia, or looks taken from existing games.
@@ -29,16 +31,14 @@ folder you do not own, write the request in your pull request.
 
 ## Phases
 
-1. **Foundation** (now): stable airports, fun landing. Art: three style options.
-2. **Game**: fire and cargo jobs, coins, three planes, ten levels, sound.
-3. **People**: eight testers, short clips. Gate: five replay without being asked.
-4. **iPhone app**: rebuild in Swift and ARKit, TestFlight. Needs a paid account,
-   so it starts only after Mohanad approves the cost.
-5. **Launch**, then two-player battle.
+1. **Version 3** (now): the full game on the web, with AR as a second mode.
+2. **People**: eight testers, short clips. Gate: five replay without being asked.
+3. **iPhone app**: only after Mohanad approves the cost of the paid account.
+4. **Launch**, then flying with friends.
 
 ## Code review rules
 
 - Flag anything that can leave the player stuck, looking at a blank screen, or
-  walking without seeing the room.
+  walking without seeing the room in AR.
 - Flag physics that depends on frame rate. All movement uses seconds and metres.
 - Flag new dependencies. The game ships with three.js and the AR engine only.

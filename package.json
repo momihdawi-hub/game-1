@@ -1,1 +1,12 @@
-{"name":"ar-plane","private":true,"type":"module","scripts":{"test":"node --test tests/*.js"}}
+{
+  "name": "ar-plane",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.js",
+    "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "three": "^0.183.2"
+  }
+}

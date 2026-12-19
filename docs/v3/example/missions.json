@@ -1,0 +1,2 @@
+[{ "id": "candle", "title": "One Small Candle", "brief": "Scoop water, put out the candle, land on the table.", "plane": "firefighter",
+   "start": "living/rug", "steps": ["living/bowl", "living/candle"], "end": "living/table", "gold": 60, "silver": 90 }]
