@@ -1,0 +1,22 @@
+Copied unchanged from https://github.com/wem-technology/ios-webxr (Apache-2.0, see LICENSE), WebXRKit/Sources/WebXRKit/Resources/webxr-polyfill.js:
+  main.js   branch main, commit f97636f
+  iwer.js   branch feature/iwer-2, commit e390209
+For tests only; nothing here ships with the game. iwer.js also contains IWER, Copyright (c) Meta Platforms, Inc. and affiliates, MIT licence.
+The notice of that project:
+
+This repository includes third-party code that is licensed separately:
+
+• webxr-ios-js  
+  Licensed under the MPL 2.0  
+  Copyright (c) 2019 Mozilla Inc.
+
+• webxr-polyfill  
+  Licensed under the Apache License 2.0  
+  Copyright (c) 2017 Google
+
+• nosleep.js  
+  Licensed under the MIT License  
+  Copyright (c) 2017 Rich Tibbett
+
+The full license texts for these dependencies can be found in the headers
+of Sources/test/webxr-polyfill.js.
