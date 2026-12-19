@@ -25,7 +25,7 @@ const T = {
   rollTime: 1.2, rollMargin: 1,  // s, units from the runway's end to the waiting plane
   liftSpeed: 0.92,       // of cruise
   liftNose: 18 * deg, liftTime: 1.1,   // climbs by itself this long after leaving the ground
-  brakeGround: 9, coastGround: 6,    // units/s2
+  brakeGround: 7, coastGround: 6,    // units/s2
   groundTurn: 0.9,       // rad/s
   wheelsRoll: 48 * deg,  // banked more than this, the wing hits first
   graze: 1.5,            // units/s into a wall that is only a slide

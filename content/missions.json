@@ -2,25 +2,25 @@
   {
     "id": "first-lap", "title": "The Rug Club", "plane": "glider",
     "brief": "Lift off, circle the sofa and land back on the rug.",
-    "start": "living/rug", "steps": [], "end": "living/rug", "gold": 40, "silver": 60
+    "start": "living/rug", "steps": [], "end": "living/rug", "gold": 34, "silver": 55
   },
   {
     "id": "double-decker", "title": "Under, Then Over", "plane": "glider",
     "brief": "Pass under the table, climb past the sofa and land on the tabletop.",
     "start": "living/rug", "steps": ["living/arch", "living/summit"], "end": "living/table",
-    "gold": 42, "silver": 65
+    "gold": 28, "silver": 57
   },
   {
     "id": "hall-pass", "title": "Hall Pass", "plane": "glider",
     "brief": "Slip through the hall and follow the rings to the bedroom carpet.",
     "start": "living/table", "steps": ["living/entry", "hall/arch", "hall/bell", "bedroom/dream"],
-    "end": "bedroom/carpet", "gold": 46, "silver": 70
+    "end": "bedroom/carpet", "gold": 62, "silver": 92
   },
   {
     "id": "moon-mail", "title": "Moon Mail", "plane": "glider",
     "brief": "Pick up the hall parcel, fly it to the bedroom pad and park on the desk.",
     "start": "bedroom/carpet", "steps": ["hall/post", "bedroom/delivery"],
-    "end": "bedroom/desk", "gold": 48, "silver": 72
+    "end": "bedroom/desk", "gold": 60, "silver": 82
   },
   {
     "id": "candle", "title": "One Small Candle", "plane": "firefighter",
@@ -32,30 +32,30 @@
     "id": "sink-squad", "title": "Sink Squad", "plane": "firefighter",
     "brief": "Follow the hall to the sink. Scoop, soak the kitchen candle and land on the island.",
     "start": "living/rug", "steps": ["hall/bend", "kitchen/door", "kitchen/sink", "kitchen/candle"],
-    "end": "kitchen/island", "gold": 54, "silver": 80
+    "end": "kitchen/island", "gold": 40, "silver": 85
   },
   {
     "id": "fresh-air", "title": "Mind the Sill", "plane": "glider",
     "brief": "Climb through the open window, find the snail and land on the garden table.",
     "start": "kitchen/tiles", "steps": ["kitchen/window", "garden/window", "garden/snail"],
-    "end": "garden/table", "gold": 58, "silver": 85
+    "end": "garden/table", "gold": 36, "silver": 78
   },
   {
     "id": "thread", "title": "Needle Jet", "plane": "jet",
     "brief": "Race under the table and chase the rings all the way to the bedroom desk.",
     "start": "garden/lawn", "steps": ["garden/bridge", "garden/blossom", "living/entry", "hall/arch", "bedroom/tower", "bedroom/tunnel", "bedroom/launch"],
-    "end": "bedroom/desk", "gold": 62, "silver": 90
+    "end": "bedroom/carpet", "gold": 88, "silver": 150
   },
   {
     "id": "lunch", "title": "Picnic Express", "plane": "glider",
     "brief": "Deliver lunch to the picnic, then take an apple back to the kitchen tray.",
     "start": "kitchen/island", "steps": ["kitchen/lunch", "kitchen/window", "garden/picnic", "garden/apple", "garden/window", "kitchen/tray"],
-    "end": "kitchen/tiles", "gold": 72, "silver": 105
+    "end": "kitchen/tiles", "gold": 62, "silver": 120
   },
   {
     "id": "last-light", "title": "Two Candles Left", "plane": "firefighter",
     "brief": "Put out both candles. Fly through the window for a garden table finish.",
     "start": "living/rug", "steps": ["living/bowl", "living/candle", "living/entry", "hall/bend", "kitchen/door", "kitchen/sink", "kitchen/candle", "kitchen/window", "garden/window"],
-    "end": "garden/table", "gold": 82, "silver": 120
+    "end": "garden/table", "gold": 50, "silver": 90
   }
 ]

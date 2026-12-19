@@ -167,7 +167,7 @@ test('on the wheels: stops, boosts away, rolls off an edge, climbs a rug', (t) =
     assert.equal(e.events.filter((v) => v.type === 'touch').length, 1);
 
     const rug = boxWorld([[-50, 50, -5, 0, -99, 99, 'floor'], [-5, 5, 0, 0.2, -40, -2, 'rug']]);
-    const r = Object.assign(air(type, 0, 0.55, 1, 0, 6), { pitch: -0.1, mode: 'ground' });
+    const r = Object.assign(air(type, 0, 0.55, -0.8, 0, 6), { pitch: -0.1, mode: 'ground' });
     run(r, none, 0.8, rug); assert.ok(r.z < -2 && r.y > 0.69 && !r.events.length);
   }
 });
