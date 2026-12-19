@@ -1,7 +1,7 @@
 [
   {
     "id": "first-lap", "title": "The Rug Club", "plane": "glider",
-    "brief": "Lift off, circle the sofa and land back on the rug.",
+    "brief": "Lift off, take a lap of the room and land back on the rug.",
     "start": "living/rug", "steps": [], "end": "living/rug", "gold": 42, "silver": 80
   },
   {
@@ -42,13 +42,13 @@
   },
   {
     "id": "thread", "title": "Needle Jet", "plane": "jet",
-    "brief": "Race under the table and chase the rings all the way to the bedroom desk.",
+    "brief": "Race under the table and chase the rings all the way to the bedroom carpet.",
     "start": "garden/lawn", "steps": ["garden/bridge", "garden/blossom", "living/entry", "hall/arch", "bedroom/tower", "bedroom/tunnel", "bedroom/launch"],
     "end": "bedroom/carpet", "gold": 88, "silver": 150
   },
   {
     "id": "lunch", "title": "Picnic Express", "plane": "glider",
-    "brief": "Deliver lunch to the picnic, then take an apple back to the kitchen tray.",
+    "brief": "Deliver lunch to the picnic, take an apple back and land on the kitchen floor.",
     "start": "kitchen/island", "steps": ["kitchen/lunch", "kitchen/window", "garden/picnic", "garden/apple", "garden/window", "kitchen/tray"],
     "end": "kitchen/tiles", "gold": 62, "silver": 120
   },

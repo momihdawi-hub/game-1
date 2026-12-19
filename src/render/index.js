@@ -87,8 +87,8 @@ export function createRender({ THREE, canvas, palette = {}, quality = 'auto', te
   const watch = globalThis.ResizeObserver ? new ResizeObserver(() => { turned = true; }) : null; let turned = false; watch?.observe(canvas);
   const turn = () => { turned = true; }; addEventListener('resize', turn); addEventListener('orientationchange', turn);
 
-  const gone = (e) => { e.preventDefault(); lost = true; clearTimeout(wait); wait = setTimeout(() => { if (lost) onLost?.(); }, GIVE); }, back = () => { lost = false; clearTimeout(wait); shadowAge = 99; sun.shadow.map = null; detail(); }; let wait = 0;
-  canvas.addEventListener('webglcontextlost', gone); canvas.addEventListener('webglcontextrestored', back);
+  const gone = (e) => { e.preventDefault(); lost = true; count(); }, count = () => { clearTimeout(wait); if (lost && !document.hidden) wait = setTimeout(() => { if (lost) onLost?.(); }, GIVE); }, back = () => { lost = false; clearTimeout(wait); shadowAge = 99; sun.shadow.map = null; detail(); }; let wait = 0;
+  document.addEventListener('visibilitychange', count); canvas.addEventListener('webglcontextlost', gone); canvas.addEventListener('webglcontextrestored', back);
 
   const effects = createEffects({ THREE, scene, palette, shared });
   detail();
@@ -110,6 +110,6 @@ export function createRender({ THREE, canvas, palette = {}, quality = 'auto', te
     lamp(p) { lampAt.copy(p); },
     /** Makes every shader before the first frame, so nothing stutters on the runway. */
     async warm() { effects.warm(true); try { await (renderer.compileAsync?.(scene, camera) ?? renderer.compile(scene, camera)); } finally { effects.warm(false); } },
-    dispose() { clearTimeout(wait); watch?.disconnect(); removeEventListener('resize', turn); removeEventListener('orientationchange', turn); canvas.removeEventListener('webglcontextlost', gone); canvas.removeEventListener('webglcontextrestored', back); effects.dispose(); mats.forEach((m) => m.dispose()); files.forEach((m) => { m.map?.dispose(); m.dispose(); }); renderer.dispose(); },
+    dispose() { clearTimeout(wait); document.removeEventListener('visibilitychange', count); watch?.disconnect(); removeEventListener('resize', turn); removeEventListener('orientationchange', turn); canvas.removeEventListener('webglcontextlost', gone); canvas.removeEventListener('webglcontextrestored', back); effects.dispose(); mats.forEach((m) => m.dispose()); files.forEach((m) => { m.map?.dispose(); m.dispose(); }); renderer.dispose(); },
   };
 }

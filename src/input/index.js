@@ -136,7 +136,7 @@ export function createInput(element, options = {}) {
         ok = !!sample
       }
     } catch { ok = false }
-    if (turn !== asked || off.signal.aborted) return false    // turned off, or asked again, meanwhile
+    if (turn !== asked || off.signal.aborted) return null     // turned off, or asked again, meanwhile: no answer
     opts.tilt = ok
     if (ok) calibrate()
     return ok

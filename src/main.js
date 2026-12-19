@@ -58,9 +58,15 @@ function prepare(def) {
 // ---------- screens ----------
 function refresh() { list = progress.missions(content.missions); return { missions: list, coins: progress.coins, stars: progress.stars, planes: progress.planes(), plane: progress.plane, settings: set() }; }
 function home() { const d = refresh(); state = 'menu'; input?.show(false); prepare(nextOpen()); chase.cut(game.s); chase.shot('title', game.s, null, true); ui.show('title', { ...d, next: chosen }); }
-function brief(def) { refresh(); prepare(list.find((m) => m.id === def.id) || def); state = 'menu'; chase.shot('title', game.s, null, true); ui.show('brief', { ...chosen, plane: game.s.type, jobs: game.mission.steps.map((q) => q.kind) }); }
+function brief(def) { refresh(); prepare(list.find((m) => m.id === def.id) || def); state = 'menu'; chase.shot('title', game.s, null, true); ui.show('brief', { ...chosen, plane: game.s.type, lent: chosen.lent && game.s.type === chosen.plane, jobs: game.mission.steps.map((q) => q.kind) }); }
+let asking = false;
+/** Saved tilt needs the phone's permission again in a new visit. Ask first, fly after the answer. */
+async function start() {
+  if (asking) return; const def = chosen;
+  if (set().tilt) { asking = true; const ok = await input.askTilt(); asking = false; if (ok === false) { progress.set('tilt', false); input.set(set()); ui.toast('tilt-refused'); } if (state !== 'menu' || chosen !== def || ui.screen !== 'brief') return; }
+  fly();
+}
 function fly() {
-  if (set().tilt) input.askTilt().then((ok) => { if (!ok) { progress.set('tilt', false); input.set(set()); ui.toast('tilt-refused'); } });
   state = 'fly'; ui.show('flying', { first: !progress.stars, title: chosen.title, steps: game.mission.steps.length, side: set().side });
   input.show(true); input.calibrate(); chase.shot('takeoff', game.s); game.go(); sound.play('takeoff');
 }
@@ -79,7 +85,7 @@ function on(action, data) {
     sound: () => sound.play(data),
     play: () => brief(nextOpen()),
     missions: () => ui.show('missions', refresh()), mission: () => { const m = list.find((q) => q.id === (data?.id ?? data)); if (m && !m.locked) brief(m); },
-    start: fly, pause, resume, home,
+    start, pause, resume, home,
     retry: () => { prepare(chosen); chase.cut(game.s); fly(); },
     again: () => { if (!game.landAgain()) return go.retry(); state = 'fly'; pending = null; render.effects.clear(); ui.show('flying', { title: chosen.title, steps: game.mission.steps.length, side: set().side, again: true }); input.show(true); input.calibrate(); chase.cut(game.s); },
     next: () => { const m = refresh().missions[index() + 1]; m && !m.locked ? brief(m) : ui.show('missions', refresh()); },
@@ -91,7 +97,7 @@ function on(action, data) {
   go[action]?.();
 }
 async function change({ key, value }) {
-  if (key === 'tilt' && value) { const ok = await input.askTilt(); if (!ok) { ui.toast('tilt-refused'); value = false; } }
+  if (key === 'tilt' && value) { const ok = await input.askTilt(); if (ok === null) return; if (!ok) { ui.toast('tilt-refused'); value = false; } }
   progress.set(key, value); const now = set(); input.set(now); sound.set(now); chase.setReduced(calm()); if (key === 'quality') render.setQuality?.(value);
   if (ui.screen === 'settings') ui.show('settings', { ...refresh(), from: state });
 }
