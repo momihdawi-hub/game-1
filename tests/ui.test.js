@@ -97,7 +97,7 @@ test('landing dial: too high is up, right is right, in the ring when good', () =
 
 test('time, distance and path', () => {
   assert.equal(clock(75.4), '1:15'); assert.equal(clock(undefined), '0:00')
-  assert.equal(metres(43), '4.4 m'); assert.equal(metres(230), '23 m'); assert.equal(metres(-1), '0.0 m')
+  assert.equal(metres(13), '1.4 m'); assert.equal(metres(43), '4 m'); assert.equal(metres(230), '23 m'); assert.equal(metres(-1), '0.0 m')
   assert.equal(pathOf(10).length, 10); assert.equal(pathOf(0).length, 0)
 })
 

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Snap-Fit Flyers</title>
+<meta name="description" content="Fly a toy plane through a giant house. Plays in your phone's browser.">
+<meta name="theme-color" content="#244DE8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snap-Fit Flyers">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="art/ui/app-icon.svg" type="image/svg+xml">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.min.js"}}</script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#244DE8;color:#FFF3DC;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view,#controls{position:fixed;left:0;top:0;width:100%;height:100%}#view{display:block;touch-action:none}
+/* Loading, before any script: the same look as src/ui/style.js */
+#ui{position:fixed;inset:0;z-index:2;pointer-events:none;font:700 17px/1.3 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+.boot{position:absolute;inset:0;background:#244DE8;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;pointer-events:auto}
+.boot p{margin:0}.boot img{display:block;width:100%;height:100%;object-fit:contain}.boot .logo{display:block;width:min(88vw,400px);height:min(31vw,141px)}.boot .art{display:block;height:100%}
+.strip{box-sizing:border-box;position:relative;width:100%;height:60px;margin:64px 0 22px;background:#172044;border:solid #FFF3DC;border-width:4px 0}
+.strip i{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:repeating-linear-gradient(90deg,#FFF3DC59 0 22px,transparent 22px 44px)}
+.strip b{position:absolute;top:50%;left:8%;width:112px;height:112px;margin:-56px;animation:ui-hover 1.4s ease-in-out infinite alternate}.strip .art{transform:rotate(42deg)}
+.bootText{font-size:22px;font-weight:800;min-height:30px;text-align:center}
+.boot .stopped{font-size:19px;line-height:1.35;max-width:310px;padding:0 20px;margin-top:8px;text-align:center}
+.boot a{display:inline-block;margin-top:22px;padding:16px 30px;background:#FFE34D;color:#172044;border:4px solid #172044;border-radius:22px;box-shadow:0 6px 0 #172044;font-size:22px;font-weight:800;text-decoration:none}
+@keyframes ui-hover{from{transform:translateX(-8px)}to{transform:translateX(26px)}}
+@media (orientation:landscape) and (max-height:480px){.boot .logo{width:250px;height:88px}.strip{margin:40px 0 12px}}
+@media (prefers-reduced-motion:reduce){.strip b{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="controls"></div>
+<div id="ui">
+<div class="boot" id="boot">
+<span class="logo"><span class="art has"><img src="art/ui/logo.svg" alt="Snap-Fit Flyers"></span></span>
+<div class="strip" role="progressbar" aria-label="Opening the house" aria-valuemin="0" aria-valuemax="100"><i></i><b><span class="art has"><img src="art/ui/firefighter.svg" alt=""></span></b></div>
+<p class="bootText" role="status">Opening the house</p>
+<noscript><p class="stopped">This game needs JavaScript. Turn it on in your browser settings, then open this page again.</p></noscript>
+</div>
+</div>
+<script>
+// Old, plain JavaScript on purpose: it must run where the game cannot, and say why.
+(function () {
+  var boot = document.getElementById('boot'), stopped = false
+  function stop(title, text, final) {
+    if (stopped || !document.body.contains(boot)) return
+    stopped = true
+    var p = document.createElement('p'), a = document.createElement('a')
+    boot.querySelector('.bootText').textContent = title
+    boot.querySelector('.strip').style.display = 'none'
+    p.className = 'stopped'; p.textContent = text; boot.appendChild(p)
+    if (!final) { a.textContent = 'Try again'; a.href = location.href; a.onclick = function () { location.reload(); return false }; boot.appendChild(a) }
+  }
+  function broken() {
+    if (navigator.onLine === false) stop('You are offline', 'Connect to the internet and try again. Your stars are safe.')
+    else stop('Part of the house is missing', 'The download stopped. Check your connection and try again.')
+  }
+  if (!window.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('importmap'))
+    return stop('This browser is too old', 'Update your phone to iOS 16.4 or newer, or open this page in a newer browser.', true)
+  var gl = null
+  try { gl = document.createElement('canvas').getContext('webgl2') } catch (e) {}
+  if (!gl) return stop('No 3D on this browser', 'Open this page in Safari or Chrome, and update your phone if it is an old version.', true)
+  var free = gl.getExtension('WEBGL_lose_context'); if (free) free.loseContext()
+
+  var main = document.createElement('script')
+  main.type = 'module'; main.src = 'src/main.js'; main.onerror = broken
+  // A module that throws while starting, before the game can show its own message
+  window.addEventListener('error', function () { if (!boot.classList.contains('real')) broken() })
+  setTimeout(function () { if (!boot.classList.contains('real') && !stopped) boot.querySelector('.bootText').textContent = 'Still opening. Slow connection.' }, 12000)
+  document.body.appendChild(main)
+})()
+</script>
+</body>
+</html>
