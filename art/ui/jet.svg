@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Jet" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(50 50) rotate(30) scale(.94) translate(-50 -50)">
+<path d="M45 25 9 61Q6 64 7 70L44 68Z" fill="#FFE34D" stroke="#172044" stroke-width="3"/>
+<path d="M18 52 9 61Q6 64 7 70L18 69Z" fill="#244DE8" stroke="#172044" stroke-width="2"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M45 25 9 61Q6 64 7 70L44 68Z" fill="#FFE34D" stroke="#172044" stroke-width="3"/>
+<path d="M18 52 9 61Q6 64 7 70L18 69Z" fill="#244DE8" stroke="#172044" stroke-width="2"/>
+</g>
+<path d="M43 69V82H57V69" fill="#172044"/>
+<path d="M45 82Q44 89 50 94Q56 89 55 82Z" fill="#FF9B47"/>
+<path d="M50 6Q39 16 42 54L44 76H56L58 54Q61 16 50 6Z" fill="#FFE34D" stroke="#172044" stroke-width="3"/>
+<path d="M50 23Q44 25 46 38Q50 42 54 38Q56 25 50 23" fill="#172044"/>
+<path d="M50 60 47 83Q50 88 53 83Z" fill="#244DE8" stroke="#172044" stroke-width="2"/>
+</g>
+</svg>

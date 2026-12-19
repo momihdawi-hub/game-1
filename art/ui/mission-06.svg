@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sink scoop" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="edge"><path d="M16 1H79L99 21V83Q99 99 83 99H17Q1 99 1 83V17Q1 1 16 1Z"/></clipPath></defs>
+<g clip-path="url(#edge)">
+<path d="M0 0H100V100H0Z" fill="#9DCABD"/>
+<circle cx="51" cy="34" r="32" fill="#FFF3DC"/>
+<path d="M0 61Q58 52 100 61V100H0Z" fill="#368481"/>
+<path d="M22 65V37C22 10 51 10 51 32" fill="none" stroke="#394353" stroke-width="11"/>
+<path d="M51 35V68" fill="none" stroke="#66C9CD" stroke-width="7"/>
+<path d="M10 55Q31 46 45 58T90 55L78 82H22Z" fill="#66C9CD" stroke="#FFF3DC" stroke-width="6"/>
+<g transform="translate(74 36) scale(0.88)">
+<path d="M0 -10 3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3Z" fill="#368481"/>
+</g>
+<path d="M1 80Q3 94 20 94H86L100 86V100H0Z" fill="#172044" opacity=".16"/>
+</g></svg>
