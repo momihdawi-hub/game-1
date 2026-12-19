@@ -1,5 +1,5 @@
 // All sound is made here, in code. content/sounds.js may replace `make` with the same shape.
-// create(ac, out) → { play(name), engine(power 0..1, speed 0..1), music(on) }
+// create(ac, out) → { play(name), engine(power 0..1, speed 0..1, { type, climb, turn }), music(on) }
 
 export function make(ac, out) {
   const now = () => ac.currentTime;
@@ -31,10 +31,11 @@ export function make(ac, out) {
     win: () => notes([523, 659, 784, 1047, 1319], 0.11, { level: 0.2 }),
   };
 
-  // The engine: two soft voices through a low filter, like a small electric toy.
-  const a = ac.createOscillator(), b = ac.createOscillator(), low = ac.createBiquadFilter(), hum = ac.createGain();
-  a.type = 'triangle'; b.type = 'sawtooth'; low.type = 'lowpass'; low.frequency.value = 400; hum.gain.value = 0;
-  const thin = ac.createGain(); thin.gain.value = 0.25; a.connect(low); b.connect(thin).connect(low); low.connect(hum).connect(out); a.start(); b.start();
+  // The spare engine: soft air in quick puffs. No steady tone, or it sounds like an insect.
+  // The three real engines are in content/sounds.js.
+  const air = ac.createBufferSource(), low = ac.createBiquadFilter(), puffs = ac.createGain(), beat = ac.createOscillator(), deep = ac.createGain(), hum = ac.createGain();
+  air.buffer = hiss; air.loop = true; low.type = 'lowpass'; low.frequency.value = 400; hum.gain.value = 0; puffs.gain.value = 0.6; deep.gain.value = 0.4; beat.frequency.value = 24;
+  air.connect(low).connect(puffs).connect(hum).connect(out); beat.connect(deep).connect(puffs.gain); air.start(); beat.start();
 
   // Music: a slow, light pattern, scheduled one bar ahead.
   const CHORDS = [[262, 330, 392, 494], [220, 262, 330, 392], [175, 262, 349, 440], [196, 294, 349, 494]], TUNE = [0, 2, 1, 3, 2, 1, 3, 2];
@@ -47,7 +48,7 @@ export function make(ac, out) {
   }
   return {
     play(name) { sounds[name]?.(); },
-    engine(power, speed) { const t = now(); a.frequency.setTargetAtTime(70 + speed * 95, t, 0.08); b.frequency.setTargetAtTime(141 + speed * 190, t, 0.08); low.frequency.setTargetAtTime(260 + power * 900, t, 0.08); hum.gain.setTargetAtTime(power > 0 ? 0.05 + power * 0.07 : 0, t, 0.12); },
+    engine(power, speed) { const t = now(); beat.frequency.setTargetAtTime(20 + power * 14, t, 0.15); low.frequency.setTargetAtTime(260 + power * 300 + speed * 300, t, 0.15); hum.gain.setTargetAtTime(power > 0 ? 0.035 + power * 0.045 : 0, t, 0.12); },
     music(on) { clearInterval(timer); timer = 0; if (on) { schedule(); timer = setInterval(schedule, 500); } },
   };
 }
@@ -65,7 +66,7 @@ export function createSound(create = make) {
   return {
     get awake() { return !!ac; },
     dispose() { document.removeEventListener('visibilitychange', hide); if (kit) safe(() => { kit.music(false); kit.engine(0, 0); }); ac?.close?.().catch(() => {}); ac = kit = null; },
-    wake, play: (n) => { if (kit && on) safe(() => kit.play(n)); }, engine: (p, v) => { if (kit) safe(() => kit.engine(on ? p : 0, v)); },
+    wake, play: (n) => { if (kit && on) safe(() => kit.play(n)); }, engine: (p, v, more) => { if (kit) safe(() => kit.engine(on ? p : 0, v, more)); },
     set(o) { if ('sound' in o) on = o.sound; if ('music' in o) { music = o.music; if (kit) safe(() => kit.music(music)); } },
   };
 }

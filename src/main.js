@@ -163,7 +163,7 @@ function step(dt) {
     }
     const s = game.s, r = world.room(s) || room; if (r !== room) render.setRoom(room = r);
     draw(dt); chase.update(dt, s, world, { boost: s.boost }); world.update(dt, render.camera.position); render.effects.update(dt, s, render.camera);
-    sound.engine(state === 'fly' ? Math.max(0.05, s.throttle) : 0, Math.min(1, s.speed / 22));
+    sound.engine(state === 'fly' ? Math.max(0.05, s.throttle) : 0, Math.min(1, s.speed / 22), { type: s.type, climb: s.pitch / 0.6, turn: s.roll });
     if (state === 'fly') ui.update(view());
   }
   render.render(dt);
