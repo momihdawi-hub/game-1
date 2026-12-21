@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newPlane, fly, stallSpeed, PLANE, V } from '../src/flight.js';
-import { STRIP } from '../src/land.js';
+import { STRIP, loadLand } from '../src/land.js';
+await loadLand();
 const deg = 180 / Math.PI, high = (o = {}) => newPlane({ x: 0, z: -2300, y: 500, speed: 75, ...o });
 const run = (s, i, t, hz = 60, each) => { for (let k = 0; k < t * hz; k++) { fly(s, { mode: 'aim', x: 0, y: 0, ...(typeof i === 'function' ? i(s, k / hz) : i) }, 1 / hz); each?.(s, k / hz); } return s; };
 const head = (s) => Math.atan2(-s.dir.x, -s.dir.z);
