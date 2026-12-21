@@ -54,3 +54,16 @@ before starting the next. Ten excellent files beat forty weak ones.
 
 Branch `chatgpt/sky-art` from `sky`, one pull request **into `sky`**. Push after every
 finished role, so nothing is lost if you reach a limit.
+
+## The small details
+
+- **Plane:** sun-faded yellow on top, two replaced panels in another yellow, rivets, dents,
+  chipped front edges, oil behind the engines, soot, salt marks and a waterline, belly
+  scratches. Cockpit with frames, seats, panel and a pilot (`pilotHead` is its own node).
+  Aerials, lights, tow ring, pipes in the wheel wells, one small mark per fire put out.
+- **Trees** come healthy, scorched and burnt. **Houses** are never copies: shutters, missing
+  tiles, laundry, awnings, tanks, pots. Windows are a separate material named `window`.
+- **Drop:** solid mass, then sheets, then fingers, then mist. **Steam** when it meets fire:
+  one more sheet, `fx/steam`.
+- **Interface:** an old pilot's logbook and enamel badges, readable at a glance.
+- At least two improvement rounds on plane, drop and fire.
