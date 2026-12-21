@@ -63,7 +63,7 @@ function step(dt) {
   view.update(s, dt, { mode: state === 'menu' ? 'show' : s.mode === 'wreck' ? 'over' : 'fly' }); uniforms.uEye.value.copy(cam.position); uniforms.uPlane.value.set(s.x, s.y, s.z, 1); uniforms.uPlaneDir.value.set(ax.f.x, ax.f.z).normalize();
   let thick = 0; near = 0; const k = fire.at(cam.position.x - fire.wind.x * 5, cam.position.z - fire.wind.z * 5); if (k >= 0) for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) thick += fire.heat[k + a + b * 176] || 0; near = Math.min(1, thick / 14) * Math.max(0, 1 - s.agl / 400); smoke += (Math.min(0.75, near) - smoke) * Math.min(1, dt * 1.2); uniforms.uSmoke.value = smoke;
   fx.fire(fire, cam.position, dt); cam.getWorldDirection(v3); fx.update(dt, cam.position, v3, fire.wind); trees.update(cam.position); if ((mapDue -= dt) < 0) { mapDue = 0.2; paint(); homes.update(); }
-  if (state === 'fly') { hud(dt); sound.fly(s, near); } renderer.render(scene, cam);
+  if (state === 'fly') { hud(dt); sound.fly(s, near); } if (!window.__sky.nodraw) renderer.render(scene, cam);
 }
 const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), v5 = new THREE.Vector3(), shown = {};
 const text = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
@@ -76,5 +76,5 @@ function hud(dt) {
 }
 const hold = {};
 function frame(now) { const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; const raw = last ? now - last : 16; last = now; step(state === 'pause' ? 0.0001 : dt); slow = slow * 0.97 + raw * 0.03; if (slow > 27 && scale > 0.55 && now > 4000) { scale -= 0.12; slow = 17; size(); } }
-window.__sky = { step, get s() { return s; }, get fire() { return fire; }, get state() { return state; }, get score() { return score; }, get info() { return renderer.info.render; }, get cam() { return cam; }, go, stallSpeed, fx: () => fx };
+window.__sky = { step, g: ground, TOWN, get s() { return s; }, get fire() { return fire; }, get state() { return state; }, get score() { return score; }, get info() { return renderer.info.render; }, get cam() { return cam; }, go, stallSpeed, fx: () => fx };
 Promise.all([loadLand(), loadFlame().catch((e) => console.warn('flame', e.message))]).then(() => new Promise((r) => setTimeout(r, 30))).then(start).catch((e) => { console.error(e); $('mp').textContent = navigator.onLine === false ? 'You are offline. Connect and try again.' : 'The island did not load. Try again.'; $('go').textContent = 'Try again'; $('go').hidden = false; $('go').onclick = () => location.reload(); });
