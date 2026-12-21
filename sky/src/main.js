@@ -6,7 +6,7 @@ import { createFire } from './fire.js';
 import { sky, uniforms, SUN } from './light.js';
 import { land, sea, forest, town, fireMap } from './island.js';
 import { bomber, rig } from './bomber.js';
-import { createFx } from './fx.js';
+import { createFx, loadFlame } from './fx.js';
 import { createView } from './view.js';
 import { createControls } from './controls.js';
 import { createAudio } from './audio.js';
@@ -19,7 +19,7 @@ function start() {
   renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.info.autoReset = true;
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, 0.5, 40000); view = createView(cam);
   const dome = sky(); scene.add(dome); const env = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(sky()); const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#2b4a4c' })); floor.position.y = -8; es.add(floor); const envMap = env.fromScene(es, 0.02, 0.1, 500).texture;
-  model = bomber(envMap); pose = rig(model); model.rotation.order = 'YXZ'; scene.add(model); const sun = new THREE.DirectionalLight('#ffd2a0', 3.6); sun.position.copy(SUN).multiplyScalar(100); scene.add(sun, sun.target, new THREE.HemisphereLight('#a9c4e6', '#5d4a33', 1.15));
+  model = bomber(envMap); pose = rig(model); model.rotation.order = 'YXZ'; scene.add(model); const sun = new THREE.DirectionalLight('#ffb468', 4.6); sun.position.copy(SUN).multiplyScalar(100); scene.add(sun, sun.target, new THREE.HemisphereLight('#98a6c8', '#5f4228', 1.0));
   scene.add(land(), sea()); trees = forest(query.has('few') ? 3000 : 11000); scene.add(trees.group); fx = createFx(); scene.add(fx.mesh); controls = createControls($('play')); controls.set(opt); sound = createAudio();
   addEventListener('resize', size); size(); reset(); options();
   $('go').onclick = () => { sound.wake(); if (state === 'pause') go(); else { if (state === 'end') { seed++; reset(); } go(); } }; $('stop').onclick = pause; document.addEventListener('visibilitychange', () => document.hidden && pause());
@@ -77,4 +77,4 @@ function hud(dt) {
 const hold = {};
 function frame(now) { const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; const raw = last ? now - last : 16; last = now; step(state === 'pause' ? 0.0001 : dt); slow = slow * 0.97 + raw * 0.03; if (slow > 27 && scale > 0.55 && now > 4000) { scale -= 0.12; slow = 17; size(); } }
 window.__sky = { step, get s() { return s; }, get fire() { return fire; }, get state() { return state; }, get score() { return score; }, get info() { return renderer.info.render; }, get cam() { return cam; }, go, stallSpeed, fx: () => fx };
-loadLand().then(() => new Promise((r) => setTimeout(r, 30))).then(start).catch((e) => { console.error(e); $('mp').textContent = navigator.onLine === false ? 'You are offline. Connect and try again.' : 'The island did not load. Try again.'; $('go').textContent = 'Try again'; $('go').hidden = false; $('go').onclick = () => location.reload(); });
+Promise.all([loadLand(), loadFlame().catch((e) => console.warn('flame', e.message))]).then(() => new Promise((r) => setTimeout(r, 30))).then(start).catch((e) => { console.error(e); $('mp').textContent = navigator.onLine === false ? 'You are offline. Connect and try again.' : 'The island did not load. Try again.'; $('go').textContent = 'Try again'; $('go').hidden = false; $('go').onclick = () => location.reload(); });
