@@ -1,9 +1,12 @@
-# Toy plane game: rules for both agents
+# Fire-flight game: rules for both agents
 
-A casual 3D flying game in the phone browser. Phone only, held upright. Worldwide
-audience, ages 13+, English UI. You are a toy plane in a giant house. Take off,
-do a job on the way, land somewhere surprising. AR is a second mode.
-**The landing is the moment that matters.** The plan is `docs/v3/PLAN.md`.
+The current project is `sky/`: a flying game for phones about water bombers and
+burning islands. Read `sky/docs/PLAN.md` first. Aimed at the App Store and Google
+Play, tested on the web on an iPhone. The older toy-house game in the other folders
+stays as it is. Do not change it.
+
+**In `sky/`: ChatGPT writes only in `sky/assets/`. Claude writes everything else.**
+Branch from `sky`, pull requests into `sky`. The table below is for the older game.
 
 ## Who owns what
 
