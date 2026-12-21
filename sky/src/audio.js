@@ -1,0 +1,11 @@
+// Sound until the files arrive: the old engine kit for the motor and music, plus wind, water and fire from noise.
+import { create } from './engine-sound.js';
+export function createAudio() {
+  let ac = null, kit = null, beds = null; const safe = (f) => { try { return f(); } catch (e) { console.warn('sound', e.message); } };
+  function wake() { safe(() => { if (!ac) { ac = new (globalThis.AudioContext || globalThis.webkitAudioContext)(); const out = ac.createGain(), lim = ac.createDynamicsCompressor(); out.gain.value = 1; out.connect(lim).connect(ac.destination); kit = create(ac, out); const n = ac.sampleRate * 3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * 0.86 + (Math.random() * 2 - 1) * 0.14; d[i] = v * 2.2; }
+    const bed = (type, f, q) => { const s = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; l.type = type; l.frequency.value = f; l.Q.value = q; g.gain.value = 0; s.connect(l).connect(g).connect(out); s.start(0, Math.random() * 2); return { g: g.gain, f: l.frequency }; }; beds = { wind: bed('bandpass', 700, 0.5), water: bed('lowpass', 1500, 0.6), fire: bed('lowpass', 260, 0.9), drop: bed('lowpass', 900, 0.7) }; } if (ac.state !== 'running') ac.resume(); }); }
+  document.addEventListener('visibilitychange', () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
+  const to = (p, v, l = 0.12) => p.setTargetAtTime(v, ac.currentTime, l);
+  return { wake, play: (n) => { if (kit) safe(() => kit.play(n)); }, quiet() { if (beds) safe(() => { kit.engine(0, 0); for (const b of Object.values(beds)) to(b.g, 0); }); },
+    fly(s, near) { if (!beds) return; safe(() => { kit.engine(Math.max(0.12, s.throttle * (0.7 + 0.3 * s.boost)), Math.min(1, s.speed / 110), { type: 'firefighter', climb: s.dir.y * 2, turn: Math.min(1, Math.abs(s.g - 1) / 4) }); to(beds.wind.g, Math.min(0.5, (s.speed / 110) ** 2 * 0.24 + Math.max(0, s.g - 2) * 0.05)); to(beds.wind.f, 420 + s.speed * 7); to(beds.water.g, s.scooping ? 0.85 : s.wet ? 0.4 : 0, 0.06); to(beds.drop.g, s.dropping ? 1.1 : 0, s.dropping ? 0.03 : 0.35); to(beds.fire.g, near * 0.7, 0.4); }); } };
+}

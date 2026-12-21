@@ -57,7 +57,7 @@ export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, town =
       const hits = [];
       for (let i = parcels.length - 1; i >= 0; i--) {
         const p = parcels[i], a = Math.exp(-dt * (0.35 + p.age * 0.5)); p.vx = wind.x + (p.vx - wind.x) * a; p.vz = wind.z + (p.vz - wind.z) * a; p.vy = Math.max(-38, p.vy - 9.81 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.age += dt;
-        const g = Math.max(0, ground(p.x, p.z)); if (p.y <= g + 4) { const fall = p.from - g, wide = 9 + fall * 0.2, got = pour(p.x, p.z, p.kg * clamp(1.12 - fall / 260, 0.12, 1), wide); hits.push({ x: p.x, y: g, z: p.z, wide, ...got }); parcels[i] = parcels[parcels.length - 1]; parcels.pop(); }
+        const g = Math.max(0, ground(p.x, p.z)); if (p.y <= g + 4) { const fall = p.from - g, wide = 9 + fall * 0.2, got = pour(p.x, p.z, p.kg * clamp(1.15 - fall / 170, 0.06, 1), wide); hits.push({ x: p.x, y: g, z: p.z, wide, ...got }); parcels[i] = parcels[parcels.length - 1]; parcels.pop(); }
       }
       return hits;
     },

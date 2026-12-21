@@ -1,0 +1,15 @@
+// Left thumb flies, right thumb works. Keys for trying it on a desk.
+export function createControls(root) {
+  const el = (c, h = '') => { const d = document.createElement('div'); d.className = c; d.innerHTML = h; root.append(d); return d; }, R = 62;
+  const pad = el('pad'), base = el('base', '<i></i>'), knob = base.firstChild, out = { x: 0, y: 0, boost: false, brake: false, drop: false }, keys = new Set(); let id = null, bx = 0, by = 0, invert = false;
+  const buttons = {}; for (const [k, t] of [['drop', 'DROP'], ['boost', 'BOOST'], ['brake', 'SLOW']]) { const b = el(`btn ${k}`, `<b>${t}</b>`), held = new Set(); buttons[k] = b; const set = () => { out[k] = held.size > 0; b.classList.toggle('on', out[k]); }; b.addEventListener('pointerdown', (e) => { e.preventDefault(); held.add(e.pointerId); b.setPointerCapture?.(e.pointerId); set(); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, (e) => { held.delete(e.pointerId); set(); }); b.clear = () => { held.clear(); set(); }; }
+  const move = (e) => { let dx = e.clientX - bx, dy = e.clientY - by; const d = Math.hypot(dx, dy); if (d > R) { bx += dx * (1 - R / d); by += dy * (1 - R / d); dx *= R / d; dy *= R / d; base.style.transform = `translate(${bx}px,${by}px)`; } knob.style.transform = `translate(${dx}px,${dy}px)`; const c = (v) => { const a = Math.max(0, (Math.abs(v) / R - 0.06) / 0.94); return Math.sign(v) * (a * 0.55 + a ** 2.6 * 0.45); }; out.x = c(dx); out.y = c(dy) * (invert ? -1 : 1); };
+  const end = (e) => { if (e.pointerId !== id) return; id = null; out.x = out.y = 0; base.classList.remove('on'); };
+  pad.addEventListener('pointerdown', (e) => { if (id !== null) return; e.preventDefault(); id = e.pointerId; pad.setPointerCapture?.(id); bx = e.clientX; by = e.clientY; base.style.transform = `translate(${bx}px,${by}px)`; base.classList.add('on'); move(e); });
+  pad.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, end);
+  addEventListener('keydown', (e) => keys.add(e.code)); addEventListener('keyup', (e) => keys.delete(e.code)); for (const n of ['touchstart', 'touchmove', 'contextmenu', 'gesturestart']) root.addEventListener(n, (e) => e.preventDefault(), { passive: false });
+  const clear = () => { keys.clear(); id = null; out.x = out.y = 0; base.classList.remove('on'); for (const b of Object.values(buttons)) b.clear(); }; addEventListener('blur', clear); document.addEventListener('visibilitychange', clear);
+  return { buttons, clear, show(on) { root.hidden = !on; if (!on) clear(); }, set(o) { if ('invert' in o) invert = o.invert; },
+    // Thumb pushed up means the nose goes down, like a real stick; `invert` turns that round.
+    read() { const k = (a, b) => (keys.has(a) || keys.has(b) ? 1 : 0); return { x: out.x || k('ArrowRight', 'KeyD') - k('ArrowLeft', 'KeyA'), y: out.y || k('ArrowDown', 'KeyS') - k('ArrowUp', 'KeyW'), boost: out.boost || k('ShiftLeft', 'ShiftRight') > 0, brake: out.brake || k('KeyQ', 'ControlLeft') > 0, drop: out.drop || k('Space', 'Enter') > 0 }; } };
+}
