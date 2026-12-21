@@ -53,9 +53,11 @@ function pilot(s, inp, q, hard) {
   if (inp.mode === 'ace') { const pull = inp.y > 0 ? inp.y * Math.min(top + (inp.y > 0.85 ? 5 * deg : 0), (limit / k - P.lift0) / P.liftSlope) : inp.y * 9 * deg; return { roll: inp.x * P.roll, alpha: clamp(pull + (1 - Math.abs(inp.y)) * 0.02, -9 * deg, top + 5 * deg) }; }
   // Where to: turn rate sideways, path angle up and down.
   const climb = Math.asin(clamp(dir.y, -1, 1)), want = inp.y >= 0 ? inp.y * 38 * deg : inp.y * 48 * deg, side = V.unit({ x: -dir.z, y: 0, z: dir.x }), over = V.cross(side, dir);
-  const sharp = Math.min((hard ? 6.8 : 4.3) * G, k * (P.lift0 + P.liftSlope * top) * 0.97), across = inp.x * Math.abs(inp.x) ** 0.35 * sharp;
+  // How hard he may pull sideways.
+  const sharp = Math.min((hard ? 6.8 : 4.3) * G, k * (P.lift0 + P.liftSlope * top) * 0.97), clear = clamp((s.agl + 1.5) / (P.span / 2), 0.16, 0.985);
+  let across = clamp(inp.x * Math.abs(inp.x) ** 0.35 * sharp, -G * clear / Math.sqrt(1 - clear * clear), G * clear / Math.sqrt(1 - clear * clear)); // near the ground he keeps the wing tip out of it
   let rise = clamp((want - climb) * 1.9 * s.speed, -1.55 * G, 2.6 * G) + G * Math.cos(climb);
-  const room = Math.sqrt(Math.max(0, sharp ** 2 - across ** 2)); rise = clamp(rise, -0.55 * G, Math.max(room, 0.35 * G));
+  rise = clamp(rise, -0.55 * G, sharp * 0.8); const room = Math.sqrt(sharp ** 2 - rise ** 2); across = clamp(across, -room, room);   // height first, then the turn
   const L = V.add(V.mul(side, across), over, rise), lean = V.add(V.mul(side, across), over, Math.max(rise, 0.55 * G));
   const e = Math.atan2(V.dot(lean, r), V.dot(lean, u)), need = V.dot(L, u) / k;
   return { roll: clamp(e * 4.6, -1, 1) * P.roll, alpha: clamp((need - P.lift0) / P.liftSlope, -9 * deg, top) };
@@ -91,7 +93,7 @@ function harm(s, much, side = 0) {
   s.health = Math.max(0, s.health - much); if (side < 0) s.wingL = Math.max(0.72, s.wingL - much * 0.5); if (side > 0) s.wingR = Math.max(0.72, s.wingR - much * 0.5);
   if (s.health <= 0) crash(s);
 }
-function crash(s) { if (!s.over) { s.over = 'crash'; s.mode = 'wreck'; hit(s, 'crash', 1); } }
+function crash(s, why = 'health') { if (!s.over) { s.why = why; s.over = 'crash'; s.mode = 'wreck'; hit(s, 'crash', 1); } }
 
 function touch(s, h) {
   const land = ground(s.x, s.z), r = V.cross(s.dir, s.u); s.agl = s.y - Math.max(land, 0) - P.hull;
@@ -105,11 +107,11 @@ function touch(s, h) {
       if (s.water < P.tank) { const got = P.fill * h * clamp((deep + 0.7) / 0.8, 0.3, 1); s.speed -= got * s.speed / mass(s) * 0.4; s.water = Math.min(P.tank, s.water + got); s.scooping = 1; if (s.water >= P.tank) hit(s, 'full', 0.1); }
     }
     if (deep > 0) {
-      if (!s.wet) { s.wet = true; hit(s, 'sea', sink / 10, { sink }); if (sink > 15 || s.u.y < 0.55) return crash(s); if (sink > 7.5) harm(s, (sink - 7.5) * 0.05); }
+      if (!s.wet) { s.wet = true; hit(s, 'sea', sink / 10, { sink }); if (sink > 15 || (s.u.y < 0.55 && sink > 7)) return crash(s, 'sea'); if (s.u.y < 0.55) harm(s, 0.3, V.cross(s.dir, s.u).y < 0 ? 1 : -1); if (sink > 7.5) harm(s, (sink - 7.5) * 0.05); }
       // The hull planes: pushes up, slows down, never glues.
       const push = clamp(deep * 26, 0, 60) * clamp(s.speed / 45, 0.3, 1.2) - (sink < 0 ? 0 : -sink * 5.5), vy = s.dir.y * s.speed + push * h, slow = (1.2 + deep * 5) * h;
       const hx = Math.hypot(s.dir.x, s.dir.z) || 1, f = Math.sqrt(Math.max(1, (s.speed - slow) ** 2 - vy ** 2)); s.dir = V.unit({ x: s.dir.x / hx * f, y: vy, z: s.dir.z / hx * f }); s.speed = Math.max(9, s.speed - slow); s.u = flat(s.dir, V.add(s.u, UP, 2.5 * h));
-      if (deep > 3.2) return crash(s); if (s.speed < 24 && s.airTime > 3) { s.speed = Math.max(s.speed, 24); }
+      if (deep > 3.2) return crash(s, 'deep'); if (s.speed < 24 && s.airTime > 3) { s.speed = Math.max(s.speed, 24); }
     } else if (deep < -1.5) s.wet = false;
     return;
   }
@@ -117,7 +119,7 @@ function touch(s, h) {
   const gap = s.y - land - P.gear; if (gap > 0) return;
   const n = normal(s.x, s.z), into = -V.dot(s.dir, n) * s.speed;
   if (onStrip(s.x, s.z, 14) && into < 9 && s.u.y > 0.8) { s.mode = 'ground'; s.y = land + P.gear; hit(s, 'touch', into / 8, { sink: into }); if (into > 5) harm(s, (into - 5) * 0.08); s.dir = V.unit({ x: s.dir.x, y: 0, z: s.dir.z }); s.u = { ...UP }; s.alpha = 0.06; return; }
-  if (into > 17 || s.u.y < 0.35) return crash(s);
+  if (into > 17 || s.u.y < 0.35) return crash(s, 'ground');
   // A graze: bounce off, pay for it.
   harm(s, 0.1 + into * 0.022); hit(s, 'ground', 0.4 + into / 25); s.dir = V.unit(V.add(s.dir, n, (into / s.speed) * 1.5 + 0.06)); s.speed *= 0.93; s.y = land + P.gear + 0.05;
 }

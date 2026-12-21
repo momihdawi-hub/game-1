@@ -13,7 +13,7 @@ import { createAudio } from './audio.js';
 
 const $ = (id) => document.getElementById(id), query = new URLSearchParams(location.search), store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fire-flight') || '{}')[k] ?? d; } catch { return d; } }, set(k, v) { try { const o = JSON.parse(localStorage.getItem('fire-flight') || '{}'); o[k] = v; localStorage.setItem('fire-flight', JSON.stringify(o)); } catch { /* private mode */ } } };
 const opt = { mode: store.get('mode', 'aim'), invert: store.get('invert', false) };
-let renderer, scene, cam, view, model, pose, fx, controls, sound, trees, homes, paint, s, fire, state = 'load', last = 0, seed = 1, told = {}, score, scale = 1, slow = 0, mapDue = 0, sayFor = 0, smoke = 0, near = 0, input = { x: 0, y: 0 };
+let renderer, scene, cam, view, model, pose, fx, controls, sound, trees, homes, paint, s, fire, state = 'load', last = 0, seed = +query.get('fire') || store.get('fire', 1), told = {}, score, scale = 1, slow = 0, mapDue = 0, sayFor = 0, smoke = 0, near = 0, input = { x: 0, y: 0 };
 
 function start() {
   renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.info.autoReset = true;
@@ -22,15 +22,15 @@ function start() {
   model = bomber(envMap); pose = rig(model); model.rotation.order = 'YXZ'; scene.add(model); const sun = new THREE.DirectionalLight('#ffb468', 4.6); sun.position.copy(SUN).multiplyScalar(100); scene.add(sun, sun.target, new THREE.HemisphereLight('#98a6c8', '#5f4228', 1.0));
   scene.add(land(), sea()); trees = forest(query.has('few') ? 3000 : 11000); scene.add(trees.group); fx = createFx(); scene.add(fx.mesh); controls = createControls($('play')); controls.set(opt); sound = createAudio();
   addEventListener('resize', size); size(); reset(); options();
-  $('go').onclick = () => { sound.wake(); if (state === 'pause') go(); else { if (state === 'end') { seed++; reset(); } go(); } }; $('stop').onclick = pause; document.addEventListener('visibilitychange', () => document.hidden && pause());
+  $('go').onclick = () => { sound.wake(); if (state === 'pause') go(); else { if (state === 'end') { reset(); } go(); } }; $('stop').onclick = pause; document.addEventListener('visibilitychange', () => document.hidden && pause());
   $('o1').onclick = () => { opt.mode = opt.mode === 'aim' ? 'ace' : 'aim'; store.set('mode', opt.mode); options(); }; $('o2').onclick = () => { opt.invert = !opt.invert; store.set('invert', opt.invert); controls.set(opt); options(); };
-  menu('Fire Flight', 'The island is burning. Fill the tank on the sea, drop it on the fire, save the town.', 'Fly'); state = 'menu'; renderer.setAnimationLoop(query.has('hold') ? null : frame);
+  menu('Fire Flight', 'The island is burning. Fill the tank on the sea, drop it on the fire, save the town.', 'Fly', seed > 1 ? [['FIRE', seed]] : []); state = 'menu'; renderer.setAnimationLoop(query.has('hold') ? null : frame);
 }
 function options() { $('mo').hidden = false; $('o1').textContent = opt.mode === 'aim' ? 'Control: Standard' : 'Control: Ace'; $('o2').textContent = opt.invert ? 'Thumb up: climb' : 'Thumb up: dive'; }
 function menu(t, p, b, stats = []) { $('menu').hidden = false; $('mt').textContent = t; $('mp').textContent = p; $('go').textContent = b; $('go').hidden = false; $('ms').innerHTML = stats.map(([k, v]) => `<div class="box"><small>${k}</small><b>${v}</b></div>`).join(''); $('hud').hidden = true; controls?.show(false); }
 function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * scale); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 function reset() {
-  const a = seed * 2.4 + 0.6, w = 5.2 + (seed % 3); fire = createFire({ seed, wind: { x: Math.cos(a) * w, z: Math.sin(a) * w }, starts: 2 + (seed > 3 ? 1 : 0) }); if (homes) { scene.remove(homes.mesh); homes.mesh.geometry.dispose(); homes.mesh.material.dispose(); } homes = town(fire.town); scene.add(homes.mesh); paint = fireMap(fire); paint(); homes.update(); fx.clear();
+  const a = seed * 2.4 + 0.6, w = Math.min(7.5, 3.6 + seed * 0.6); fire = createFire({ seed, wind: { x: Math.cos(a) * w, z: Math.sin(a) * w }, starts: seed < 2 ? 1 : seed < 5 ? 2 : 3, rate: Math.min(1.25, 0.5 + seed * 0.12) }); if (homes) { scene.remove(homes.mesh); homes.mesh.geometry.dispose(); homes.mesh.material.dispose(); } homes = town(fire.town); scene.add(homes.mesh); paint = fireMap(fire); paint(); homes.update(); fx.clear();
   const h = STRIP.heading; s = newPlane({ x: STRIP.x + Math.sin(h) * 285, z: STRIP.z + Math.cos(h) * 285, heading: h }); score = { drops: 0, killed: 0, now: 0, best: 0, low: 0, t: 0 }; told = {}; view.cut(); smoke = 0;
   for (let i = 0; i < 260; i++) { fire.update(0.1); fx.fire(fire, cam.position, 0.1); if (i % 4 === 0) fx.update(0.1, cam.position, { x: 0, y: 0, z: 0 }, fire.wind); } fire.events.length = 0;
 }
@@ -40,7 +40,7 @@ function say(t, secs = 2.6, bad = false) { const e = $('say'); e.textContent = t
 function once(k, t, secs) { if (!told[k]) { told[k] = 1; say(t, secs); } }
 function finish(kind) {
   state = 'end'; sound.quiet(); const left = fire.town.length - fire.lost, burnt = Math.round(fire.gone / fire.forest * 100), T = `${Math.floor(score.t / 60)}:${String(Math.floor(score.t % 60)).padStart(2, '0')}`, stats = [['TIME', T], ['HOMES', `${left}/${fire.town.length}`], ['FOREST LOST', `${burnt}%`], ['DROPS', score.drops], ['BEST DROP', score.best]];
-  setTimeout(() => { if (state !== 'end') return; if (kind === 'out') { sound.play('win'); menu('Fire out', left === fire.town.length ? 'Every home still stands.' : `${fire.lost} homes were lost.`, 'Next fire', stats); } else { seed--; menu(kind === 'town' ? 'The town is gone' : 'Plane down', kind === 'town' ? 'Go for the flames nearest the houses first.' : 'The island needs you back up there.', 'Try again', stats); } }, kind === 'out' ? 1800 : 2600);
+  setTimeout(() => { if (state !== 'end') return; if (kind === 'out') { seed++; store.set('fire', seed); sound.play('win'); menu('Fire out', left === fire.town.length ? 'Every home still stands.' : `${fire.lost} homes were lost.`, 'Next fire', stats); } else { menu(kind === 'town' ? 'The town is gone' : 'Plane down', kind === 'town' ? 'Go for the flames nearest the houses first.' : 'The island needs you back up there.', 'Try again', stats); } }, kind === 'out' ? 1800 : 2600);
 }
 
 function happen(e) {

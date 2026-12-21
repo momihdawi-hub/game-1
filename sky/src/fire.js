@@ -3,7 +3,7 @@ import { ground, normal, fuel, TOWN } from './land.js';
 export const CELL = 20, W = 176, H = 144, X0 = -W * CELL / 2, Z0 = -H * CELL / 2 + 80;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), TICK = 0.25;
 const NEAR = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 0.7], [1, -1, 0.7], [-1, 1, 0.7], [-1, -1, 0.7]];
-export const FIRE = { spread: 0.0024, windPull: 3.3, hill: 1.9, burn: 100, grow: 9, soak: 46, dry: 0.004, spark: 0.00016 };
+export const FIRE = { spread: 0.0024, windPull: 3.3, hill: 1.9, burn: 100, grow: 9, soak: 38, dry: 0.004, spark: 0.00016 };
 
 export function rng(seed = 1) { let q = (seed * 48271) % 2147483647 || 1; return () => (q = q * 48271 % 2147483647) / 2147483647; }
 /** Houses of the town: rings of streets on the slope above the harbour. */
@@ -13,7 +13,7 @@ export function houses(seed = 5) {
   return list;
 }
 
-export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, town = houses() } = {}) {
+export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate = 1, town = houses() } = {}) {
   const n = W * H, r = rng(seed), wood = new Float32Array(n), left = new Float32Array(n), heat = new Float32Array(n), wet = new Float32Array(n), high = new Float32Array(n), burning = new Set();
   const at = (x, z) => { const i = Math.floor((x - X0) / CELL), j = Math.floor((z - Z0) / CELL); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; };
   const mid = (k) => ({ x: X0 + (k % W + 0.5) * CELL, z: Z0 + (Math.floor(k / W) + 0.5) * CELL });
@@ -32,10 +32,10 @@ export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, town =
       for (const [a, b, w] of NEAR) {
         const u = i + a, v = j + b, q = v * W + u; if (u < 0 || v < 0 || u >= W || v >= H || heat[q] > 0 || left[q] <= 0) continue;
         const l = Math.hypot(a, b), blow = (a * wind.x + b * wind.z) / l / 8, up = (high[q] - high[k]) / (CELL * l);
-        const p = FIRE.spread * w * heat[k] * wood[q] * Math.exp(FIRE.windPull * blow + FIRE.hill * clamp(up, -0.8, 0.9)) * (1 - wet[q]) ** 3;
+        const p = FIRE.spread * rate * w * heat[k] * wood[q] * Math.exp(FIRE.windPull * blow + FIRE.hill * clamp(up, -0.8, 0.9)) * (1 - wet[q]) ** 3;
         if (r() < p * h) { heat[q] = 0.12; burning.add(q); }
       }
-      if (heat[k] > 0.8 && r() < FIRE.spark * h * speed) { const p = mid(k), d = 60 + r() * 160; if (light(p.x + wind.x / speed * d + (r() - 0.5) * 70, p.z + wind.z / speed * d + (r() - 0.5) * 70, 0.15)) events.push({ type: 'spark' }); }
+      if (heat[k] > 0.8 && r() < FIRE.spark * rate * h * speed) { const p = mid(k), d = 60 + r() * 160; if (light(p.x + wind.x / speed * d + (r() - 0.5) * 70, p.z + wind.z / speed * d + (r() - 0.5) * 70, 0.15)) events.push({ type: 'spark' }); }
     }
     for (const b of town) { if (b.lost) continue; let hot = 0; const i = Math.floor((b.x - X0) / CELL), j = Math.floor((b.z - Z0) / CELL); for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) hot += heat[(j + c) * W + i + a] || 0; if (hot > 0.4) { b.life -= hot * 0.016 * h * (1 - (wet[j * W + i] || 0)); if (!b.warned) { b.warned = true; events.push({ type: 'danger', x: b.x, z: b.z }); } } else b.life = Math.min(1, b.life + 0.01 * h); if (b.life <= 0) { b.lost = true; lost++; events.push({ type: 'house', x: b.x, y: b.y, z: b.z }); for (const o of town) if (!o.lost && Math.hypot(o.x - b.x, o.z - b.z) < 34) o.life -= 0.3; } }
     for (let k = 0; k < n; k++) if (wet[k] > 0) wet[k] = Math.max(0, wet[k] - FIRE.dry * h);
