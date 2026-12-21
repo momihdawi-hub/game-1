@@ -28,7 +28,7 @@ function raw(x, z) {
 export function ground(x, z) {
   let h = raw(x, z);
   const t = smooth(TOWN.r * 1.5, TOWN.r * 0.55, Math.hypot(x - TOWN.x, z - TOWN.z)); if (t) h = mix(h, TOWN.y + clamp((h - TOWN.y) * 0.12, -3, 9), t);
-  const q = strip(x, z), s = smooth(150, 30, Math.abs(q.across)) * smooth(STRIP.length / 2 + 190, STRIP.length / 2 + 20, Math.abs(q.along)); if (s) h = mix(h, STRIP.y, s);
+  const q = strip(x, z), s = smooth(190, 34, Math.abs(q.across)) * smooth(STRIP.length / 2 + 520, STRIP.length / 2 + 60, Math.abs(q.along)); if (s) h = mix(h, STRIP.y, s);
   return h;
 }
 export function normal(x, z, e = 6) { const a = ground(x - e, z) - ground(x + e, z), b = ground(x, z - e) - ground(x, z + e), l = Math.hypot(a, 2 * e, b); return { x: a / l, y: 2 * e / l, z: b / l }; }

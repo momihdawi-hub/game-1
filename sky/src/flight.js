@@ -6,9 +6,9 @@ import { ground, normal, onStrip } from './land.js';
 const deg = Math.PI / 180, G = 9.81, STEP = 1 / 120;
 export const PLANE = {
   mass: 12000, tank: 6000, wing: 100, span: 28,
-  liftSlope: 5.4, lift0: 0.28, stall: 15.5 * deg, stallHard: 21 * deg,      // hard turn: more angle, terrible drag
-  drag0: 0.05, induced: 0.052, brakeDrag: 0.13, stallDrag: 0.55,
-  power: 3.5e6, boost: 1.5, minPull: 34,                                     // W, factor, m/s under which the propellers pull no harder
+  liftSlope: 5.4, lift0: 0.28, stall: 15.5 * deg, stallHard: 24 * deg,      // hard turn: more angle, terrible drag
+  drag0: 0.06, induced: 0.068, brakeDrag: 0.13, stallDrag: 0.55,
+  power: 2.75e6, boost: 1.55, minPull: 34,                                     // W, factor, m/s under which the propellers pull no harder
   roll: 118 * deg, rollLag: 0.16, pitchLag: 0.17, yawLag: 0.35,
   limit: 5, limitHard: 7.5,                                                 // g the pilot will pull
   hull: 2.1, gear: 2.7,                                                     // middle of the plane above the keel and above the wheels
@@ -50,7 +50,7 @@ function lift(alpha, hard) {                                               // co
  */
 function pilot(s, inp, q, hard) {
   const { dir, u } = s, r = V.cross(dir, u), top = hard ? P.stallHard : P.stall, limit = (hard ? P.limitHard : P.limit) * G, k = q / mass(s);
-  if (inp.mode === 'ace') { const pull = inp.y > 0 ? inp.y * Math.min(top, (limit / k - P.lift0) / P.liftSlope) : inp.y * 9 * deg; return { roll: inp.x * P.roll, alpha: clamp(pull + (1 - Math.abs(inp.y)) * 0.02, -9 * deg, top) }; }
+  if (inp.mode === 'ace') { const pull = inp.y > 0 ? inp.y * Math.min(top + (inp.y > 0.85 ? 5 * deg : 0), (limit / k - P.lift0) / P.liftSlope) : inp.y * 9 * deg; return { roll: inp.x * P.roll, alpha: clamp(pull + (1 - Math.abs(inp.y)) * 0.02, -9 * deg, top + 5 * deg) }; }
   // Where to: turn rate sideways, path angle up and down.
   const climb = Math.asin(clamp(dir.y, -1, 1)), want = inp.y >= 0 ? inp.y * 38 * deg : inp.y * 48 * deg, side = V.unit({ x: -dir.z, y: 0, z: dir.x }), over = V.cross(side, dir);
   const sharp = Math.min((hard ? 6.8 : 4.3) * G, k * (P.lift0 + P.liftSlope * top) * 0.97), across = inp.x * Math.abs(inp.x) ** 0.35 * sharp;
@@ -75,7 +75,7 @@ function step(s, inp, h, air) {
   s.beta = ease(s.beta, clamp(-s.roll * 0.05 + bad * 0.1, -0.12, 0.12), P.yawLag, h);
   // Close to the surface the air cushions: less drag, a little more lift.
   const low = clamp(1 - s.agl / 22, 0, 1), c = lift(s.alpha, hard), wings = 0.5 * (s.wingL + s.wingR);
-  const L = q * c.c * wings * (1 + 0.1 * low * low), D = q * (P.drag0 + P.induced * c.c ** 2 * (1 - 0.45 * low) + P.brakeDrag * s.brake + P.stallDrag * c.over + (hard ? 0.11 : 0) + 0.05 * (1 - s.health));
+  const L = q * c.c * wings * (1 + 0.1 * low * low), D = q * (P.drag0 + P.induced * c.c ** 2 * (1 - 0.45 * low) + P.brakeDrag * s.brake + P.stallDrag * c.over + (hard ? 0.15 : 0) + 0.05 * (1 - s.health));
   const T = P.power * (0.35 + 0.65 * s.health) * s.throttle * (1 + (P.boost - 1) * s.boost) / Math.max(s.speed, P.minPull);
   const up = V.dot(UP, s.dir), a = V.add(V.mul(s.u, L / m), UP, -G);
   if (air) { a.x += air.x; a.y += air.y; a.z += air.z; }
@@ -100,7 +100,9 @@ function touch(s, h) {
   if (land < -0.4) {                                                        // the sea
     const deep = P.hull - s.y, sink = -s.dir.y * s.speed; s.scooping = 0;
     if (deep > -P.scoop.high && s.speed > P.scoop.slow && s.u.y > 0.8) {
-      if (s.water < P.tank && deep > -0.35) { s.water = Math.min(P.tank, s.water + P.fill * h * clamp((deep + 0.35) / 0.6, 0.25, 1)); s.scooping = 1; if (s.water >= P.tank) hit(s, 'full', 0.1); }
+      // Picking up still water costs speed. Close to the surface the hull steadies itself.
+      if (sink > -3) s.dir = V.unit({ x: s.dir.x, y: s.dir.y * Math.exp(-h * 1.6), z: s.dir.z });
+      if (s.water < P.tank) { const got = P.fill * h * clamp((deep + 0.7) / 0.8, 0.3, 1); s.speed -= got * s.speed / mass(s) * 0.4; s.water = Math.min(P.tank, s.water + got); s.scooping = 1; if (s.water >= P.tank) hit(s, 'full', 0.1); }
     }
     if (deep > 0) {
       if (!s.wet) { s.wet = true; hit(s, 'sea', sink / 10, { sink }); if (sink > 15 || s.u.y < 0.55) return crash(s); if (sink > 7.5) harm(s, (sink - 7.5) * 0.05); }
@@ -123,10 +125,10 @@ function touch(s, h) {
 function roll(s, inp, h, m) {
   const land = ground(s.x, s.z), go = inp.go || inp.boost || s.rolling; s.rolling = go && !inp.brake; s.agl = 0; s.airTime = 0; s.g = 1;
   s.throttle = ease(s.throttle, s.rolling ? 1 : 0, 0.8, h);
-  const T = P.power * 1.25 * s.throttle * (1 + 0.5 * s.boost) / Math.max(s.speed, P.minPull) / m, D = 0.0032 * s.speed ** 2 * 0.25 + (s.rolling ? 0.25 : inp.brake ? 6.5 : 3);
+  const T = P.power * 0.62 * s.throttle * (1 + 0.5 * s.boost) / Math.max(s.speed, P.minPull) / m, D = 0.0032 * s.speed ** 2 * 0.25 + (s.rolling ? 0.25 : inp.brake ? 6.5 : 3);
   s.speed = Math.max(0, s.speed + (T - D) * h); s.dir = V.unit(V.spin(s.dir, UP, -inp.x * clamp(s.speed / 12, 0, 1) * 0.35 * h)); s.dir.y = 0; s.alpha = ease(s.alpha, 0.02 + 0.09 * clamp(s.speed / 45, 0, 1) * (inp.y > 0.1 || s.rolling ? 1 : 0), 0.4, h);
   s.x += s.dir.x * s.speed * h; s.z += s.dir.z * s.speed * h; s.y = ground(s.x, s.z) + P.gear;
-  if (s.speed > stallSpeed(s) * 1.13 && (inp.y > 0.12 || s.speed > stallSpeed(s) * 1.3)) { s.mode = 'air'; s.airTime = 0; s.alpha = 9 * deg; s.dir = V.unit(V.add(s.dir, UP, 0.05)); s.u = flat(s.dir, UP); s.y += 0.1; hit(s, 'liftoff', 0.1); }
+  if ((s.rolling || inp.y > 0.35) && s.speed > stallSpeed(s) * 1.13 && (inp.y > 0.12 || s.speed > stallSpeed(s) * 1.3)) { s.mode = 'air'; s.airTime = 0; s.alpha = 9 * deg; s.dir = V.unit(V.add(s.dir, UP, 0.05)); s.u = flat(s.dir, UP); s.y += 0.1; hit(s, 'liftoff', 0.1); }
   else if (!onStrip(s.x, s.z, 22)) { if (land < 0 || s.speed > 30) crash(s); else s.speed *= Math.exp(-h * 1.5); }
   if (s.speed < 0.3 && !s.rolling && s.mode === 'ground' && s.time > 1 && !s.stopped) { s.stopped = true; hit(s, 'stopped', 0); } if (s.speed > 4) s.stopped = false;
 }
