@@ -104,3 +104,33 @@ def render(path,scale,center,view=(.69,1,.46),samples=10):
         canvas.paste(im,(x,y),im)
     canvas.save('proof/'+path+'.webp',quality=86)
     os.remove('proof/frame.png')
+
+def consolidate():
+    ops.object.select_all(action='DESELECT')
+    for ob in list(scene.objects):
+        if ob.type!='MESH' or ob.parent:continue
+        b.context.view_layer.objects.active=ob
+        ob.select_set(True)
+        for mod in list(ob.modifiers):ops.object.modifier_apply(modifier=mod.name)
+        ops.object.transform_apply(location=True,rotation=True,scale=True)
+        ob.select_set(False)
+    for mat in paints.values():
+        objects=[o for o in scene.objects if o.type=='MESH' and not o.parent and o.data.materials[0]==mat]
+        if len(objects)<2:continue
+        for ob in objects:ob.select_set(True)
+        b.context.view_layer.objects.active=objects[0]
+        ops.object.join()
+        ops.object.select_all(action='DESELECT')
+def atlas(ob,material,index,cols=2):
+    uv=ob.data.uv_layers.active or ob.data.uv_layers.new()
+    for pt in uv.data:
+        u,v=pt.uv
+        pt.uv=((index%cols+.02+.96*u)/cols,(index//cols+.02+.96*v)/cols)
+    ob.data.materials[0]=material
+    return ob
+def texture(path):
+    mat=paint('ffffff')
+    node=mat.node_tree.nodes.new('ShaderNodeTexImage')
+    node.image=b.data.images.load(os.path.abspath(path))
+    mat.node_tree.links.new(node.outputs[0],mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
+    return mat
