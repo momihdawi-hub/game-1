@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ground, STRIP, TOWN } from './land.js';
 export async function life(scene, lanes) {
-  const L = new GLTFLoader(), base = new URL('../assets/', import.meta.url), get = (f) => L.loadAsync(new URL(f, base).href).then((g) => g.scene).catch((e) => (console.warn(f, e.message), null)), moving = [];
+  const L = new GLTFLoader(), base = new URL('../assets/', import.meta.url), get = (f) => L.loadAsync(new URL(f, base).href).then((g) => { g.scene.traverse((o) => { if (o.isMesh) { const m = o.material; o.material = new THREE.MeshLambertMaterial({ map: m.map, color: m.color.clone().multiplyScalar(1.25), side: m.side, emissive: m.color, emissiveMap: m.map, emissiveIntensity: 0.22 }); } }); return g.scene; }).catch((e) => (console.warn(f, e.message), null)), moving = [];
   const [sail, ferry, fish, light, mill, church, hangar, tower, truck, sock] = await Promise.all(['life/sailboat.glb', 'life/ferry.glb', 'life/fishing-boat.glb', 'town/lighthouse.glb', 'town/windmill.glb', 'town/church.glb', 'life/hangar.glb', 'life/tower.glb', 'life/firetruck.glb', 'life/windsock.glb'].map(get));
   const put = (o, x, z, turn, scale, y = Math.max(0, ground(x, z))) => { if (!o) return null; const c = o.clone(); c.position.set(x, y, z); c.rotation.y = turn; c.scale.setScalar(scale); scene.add(c); return c; };
   const clear = (x, z) => lanes.every((l) => { const a = x - l.x, b = z - l.z; return Math.abs(a * l.dz - b * l.dx) > 110 || Math.abs(a * l.dx + b * l.dz) > l.L / 2 + 500; });

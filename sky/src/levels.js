@@ -3,7 +3,7 @@ import { ground, TOWN, STRIP } from './land.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const TELL = ['One small fire. Follow the arrow to the water.', 'A bigger one. Two drops should do it.', 'Two fires. Take the one near the town first.', 'Now from the runway. The wind is waking up.', 'It spreads. Be quick.'];
 export function level(n) {
-  const t = n - 1; return { n, tell: TELL[t] || 'Bigger wind, bigger fire. Save the town.', help: clamp(1 - t * 0.13, 0, 1), rate: clamp(0.06 + t * 0.12, 0.06, 1.3), last: clamp(5 - t * 0.7, 1, 5), starts: n < 3 ? 1 : n < 7 ? 2 : 3, size: clamp(2 + t, 2, 8), wind: clamp(2 + t * 0.55, 2, 8), warm: clamp(8 + t * 3, 8, 34), air: n < 4 };
+  const t = n - 1; return { n, tell: TELL[t] || 'Bigger wind, bigger fire. Save the town.', help: clamp(1 - t * 0.1, 0, 1), rate: clamp(0.06 + t * 0.065, 0.06, 1.1), last: clamp(5 - t * 0.7, 1, 5), starts: n < 3 ? 1 : n < 7 ? 2 : 3, size: clamp(3 + t, 3, 8), wind: clamp(2 + t * 0.55, 2, 8), warm: clamp(8 + t * 2, 8, 30), air: n < 4 };
 }
 /** Straight stretches of open sea for filling the tank, the best ones near the town and the runway. */
 export function lanes() {

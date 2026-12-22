@@ -3,7 +3,7 @@ import { ground, normal, fuel, TOWN } from './land.js';
 export const CELL = 20, W = 176, H = 144, X0 = -W * CELL / 2, Z0 = -H * CELL / 2 + 80;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), TICK = 0.25;
 const NEAR = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 0.7], [1, -1, 0.7], [-1, 1, 0.7], [-1, -1, 0.7]];
-export const FIRE = { spread: 0.0024, windPull: 3.3, hill: 1.9, burn: 100, grow: 9, soak: 38, dry: 0.004, spark: 0.00016 };
+export const FIRE = { spread: 0.0024, windPull: 3.3, hill: 1.9, burn: 100, grow: 9, soak: 32, dry: 0.004, spark: 0.00016 };
 
 export function rng(seed = 1) { let q = (seed * 48271) % 2147483647 || 1; return () => (q = q * 48271 % 2147483647) / 2147483647; }
 /** Houses of the town: rings of streets on the slope above the harbour. */
@@ -13,7 +13,7 @@ export function houses(seed = 5) {
   return list;
 }
 
-export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate = 1, last = 1, size = 6, town = houses() } = {}) {
+export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate = 1, last = 1, size = 6, soft = false, town = houses() } = {}) {
   const n = W * H, r = rng(seed), wood = new Float32Array(n), left = new Float32Array(n), heat = new Float32Array(n), wet = new Float32Array(n), high = new Float32Array(n), burning = new Set();
   const at = (x, z) => { const i = Math.floor((x - X0) / CELL), j = Math.floor((z - Z0) / CELL); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; };
   const mid = (k) => ({ x: X0 + (k % W + 0.5) * CELL, z: Z0 + (Math.floor(k / W) + 0.5) * CELL });
@@ -22,7 +22,8 @@ export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate =
   function light(x, z, hot = 0.35) { const k = at(x, z); if (k < 0 || left[k] <= 0 || heat[k] > 0 || wet[k] > 0.35) return false; heat[k] = hot; burning.add(k); return true; }
   // First fires: in thick forest, upwind of the town, not on top of each other.
   const speed = Math.hypot(wind.x, wind.z) || 1, first = [];
-  for (let t = 0; t < 4000 && first.length < starts; t++) { const up = 430 + r() * 330, side = (r() - 0.5) * 1100, x = TOWN.x - wind.x / speed * up - wind.z / speed * side, z = TOWN.z - wind.z / speed * up + wind.x / speed * side, k = at(x, z); if (k < 0 || wood[k] < 0.5 || first.some((q) => Math.hypot(q.x - x, q.z - z) < 380)) continue; first.push({ x, z }); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1]].slice(0, size)) light(x + a * CELL, z + b * CELL, 0.5); }
+  for (let t = 0; t < 6000 && first.length < starts; t++) { const any = t > 1500 ? r() * 6.283 : 0, c = Math.cos(any), q = Math.sin(any), wx = (wind.x * c - wind.z * q) / speed, wz = (wind.x * q + wind.z * c) / speed, up = 430 + r() * 330, side = (r() - 0.5) * 1100, x = TOWN.x - wx * up - wz * side, z = TOWN.z - wz * up + wx * side,   // nothing burns upwind? then from another side
+      k = at(x, z); if (k < 0 || wood[k] < 0.5 || (soft && normal(x, z).y < 0.93) || first.some((q) => Math.hypot(q.x - x, q.z - z) < 380)) continue; first.push({ x, z }); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1]].slice(0, size)) light(x + a * CELL, z + b * CELL, 0.5); }
 
   function tick(h) {
     for (const k of [...burning]) {
@@ -58,7 +59,7 @@ export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate =
       const hits = [];
       for (let i = parcels.length - 1; i >= 0; i--) {
         const p = parcels[i], a = Math.exp(-dt * (0.35 + p.age * 0.5)); p.vx = wind.x + (p.vx - wind.x) * a; p.vz = wind.z + (p.vz - wind.z) * a; p.vy = Math.max(-38, p.vy - 9.81 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.age += dt;
-        const g = Math.max(0, ground(p.x, p.z)); if (p.y <= g + 4) { const fall = p.from - g, wide = 9 + fall * 0.2, got = pour(p.x, p.z, p.kg * clamp(1.15 - fall / 170, 0.06, 1), wide); hits.push({ x: p.x, y: g, z: p.z, wide, ...got }); parcels[i] = parcels[parcels.length - 1]; parcels.pop(); }
+        const g = Math.max(0, ground(p.x, p.z)); if (p.y <= g + 4) { const fall = p.from - g, wide = 13 + fall * 0.2, got = pour(p.x, p.z, p.kg * clamp(1.15 - fall / 170, 0.06, 1), wide); hits.push({ x: p.x, y: g, z: p.z, wide, ...got }); parcels[i] = parcels[parcels.length - 1]; parcels.pop(); }
       }
       return hits;
     },
