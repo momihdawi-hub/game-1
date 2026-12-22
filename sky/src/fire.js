@@ -13,7 +13,7 @@ export function houses(seed = 5) {
   return list;
 }
 
-export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate = 1, town = houses() } = {}) {
+export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate = 1, last = 1, size = 6, town = houses() } = {}) {
   const n = W * H, r = rng(seed), wood = new Float32Array(n), left = new Float32Array(n), heat = new Float32Array(n), wet = new Float32Array(n), high = new Float32Array(n), burning = new Set();
   const at = (x, z) => { const i = Math.floor((x - X0) / CELL), j = Math.floor((z - Z0) / CELL); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; };
   const mid = (k) => ({ x: X0 + (k % W + 0.5) * CELL, z: Z0 + (Math.floor(k / W) + 0.5) * CELL });
@@ -22,11 +22,11 @@ export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate =
   function light(x, z, hot = 0.35) { const k = at(x, z); if (k < 0 || left[k] <= 0 || heat[k] > 0 || wet[k] > 0.35) return false; heat[k] = hot; burning.add(k); return true; }
   // First fires: in thick forest, upwind of the town, not on top of each other.
   const speed = Math.hypot(wind.x, wind.z) || 1, first = [];
-  for (let t = 0; t < 4000 && first.length < starts; t++) { const up = 430 + r() * 330, side = (r() - 0.5) * 1100, x = TOWN.x - wind.x / speed * up - wind.z / speed * side, z = TOWN.z - wind.z / speed * up + wind.x / speed * side, k = at(x, z); if (k < 0 || wood[k] < 0.5 || first.some((q) => Math.hypot(q.x - x, q.z - z) < 380)) continue; first.push({ x, z }); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1]]) light(x + a * CELL, z + b * CELL, 0.5); }
+  for (let t = 0; t < 4000 && first.length < starts; t++) { const up = 430 + r() * 330, side = (r() - 0.5) * 1100, x = TOWN.x - wind.x / speed * up - wind.z / speed * side, z = TOWN.z - wind.z / speed * up + wind.x / speed * side, k = at(x, z); if (k < 0 || wood[k] < 0.5 || first.some((q) => Math.hypot(q.x - x, q.z - z) < 380)) continue; first.push({ x, z }); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1]].slice(0, size)) light(x + a * CELL, z + b * CELL, 0.5); }
 
   function tick(h) {
     for (const k of [...burning]) {
-      heat[k] = Math.min(1, heat[k] + h / FIRE.grow * (1 - wet[k])); left[k] -= h / FIRE.burn * (0.5 + 0.5 * heat[k]);
+      heat[k] = Math.min(1, heat[k] + h / FIRE.grow * (1 - wet[k])); left[k] -= h / FIRE.burn / last * (0.5 + 0.5 * heat[k]);
       if (left[k] <= 0) { left[k] = 0; heat[k] = 0; burning.delete(k); gone++; continue; }
       const i = k % W, j = (k / W) | 0;
       for (const [a, b, w] of NEAR) {
@@ -43,13 +43,14 @@ export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate =
   }
   /** Water arriving on the ground: kilograms spread over a circle. */
   function pour(x, z, kg, wide) {
+    if (me.help > 0) { let near = 30 + 55 * me.help, to = null; for (const k of burning) { const p = mid(k), d = Math.hypot(p.x - x, p.z - z); if (d < near) { near = d; to = p; } } if (to) { x += (to.x - x) * 0.8 * me.help; z += (to.z - z) * 0.8 * me.help; } kg *= 1 + me.help; }
     const c = Math.ceil(wide / CELL), i0 = Math.floor((x - X0) / CELL), j0 = Math.floor((z - Z0) / CELL); let sum = 0, killed = 0, steam = 0; const list = [];
     for (let a = -c; a <= c; a++) for (let b = -c; b <= c; b++) { const i = i0 + a, j = j0 + b; if (i < 0 || j < 0 || i >= W || j >= H) continue; const p = mid(j * W + i), d = Math.hypot(p.x - x, p.z - z), w = Math.max(0, 1 - (d / (wide + CELL * 0.6)) ** 2); if (w) { list.push([j * W + i, w]); sum += w; } }
     for (const [k, w] of list) { const much = kg * w / sum / FIRE.soak; wet[k] = Math.min(1, wet[k] + much * 0.8); if (heat[k] > 0) { steam += Math.min(heat[k], much); heat[k] -= much * 1.25; if (heat[k] <= 0) { heat[k] = 0; burning.delete(k); killed++; } } }
     return { killed, steam };
   }
-  return {
-    wood, left, heat, wet, high, town, wind, parcels, events, forest, first, light, pour, at, mid,
+  const me = {
+    help: 0, wood, left, heat, wet, high, town, wind, parcels, events, forest, first, light, pour, at, mid,
     /** Water leaving the plane. It keeps the plane's speed, slows in the air, drifts and spreads. */
     release(p, v, kg) { parcels.push({ x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, kg, age: 0, from: p.y }); },
     update(dt) {
@@ -65,4 +66,5 @@ export function createFire({ seed = 3, wind = { x: 5, z: 3 }, starts = 2, rate =
     air(s) { let hot = 0; const i = Math.floor((s.x - X0) / CELL), j = Math.floor((s.z - Z0) / CELL); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) hot += heat[(j + b) * W + i + a] || 0; const f = clamp(hot / 9, 0, 1) * clamp(1 - s.agl / 210, 0, 1), t = s.time; return f < 0.01 ? null : { x: f * 5 * Math.sin(t * 7.3), y: f * (4.5 + 8 * Math.sin(t * 5.1) * Math.sin(t * 2.3)), z: f * 5 * Math.cos(t * 6.1) }; },
     get burning() { return burning; }, get lost() { return lost; }, get gone() { return gone; }, get time() { return time; }, get peak() { return best; },
   };
+  return me;
 }
