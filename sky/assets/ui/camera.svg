@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Camera</title>
+<circle cx="32" cy="32" r="30" fill="#143849" stroke="#704B29" stroke-width="3"/>
+<circle cx="32" cy="32" r="28" fill="none" stroke="#F4C675" stroke-width="2"/>
+<path d="M11 20Q24 0 47 13" fill="none" stroke="#FFF2C2" stroke-width="2"/>
+<path d="M14 23H24L27 18H37L40 23H50V45H14Z M39 34A7 7 0 1 1 25 34 7 7 0 1 1 39 34" fill="none" stroke="#FFF5D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

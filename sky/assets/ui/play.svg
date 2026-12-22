@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Play</title>
+<circle cx="32" cy="32" r="30" fill="#A73220" stroke="#704B29" stroke-width="3"/>
+<circle cx="32" cy="32" r="28" fill="none" stroke="#F4C675" stroke-width="2"/>
+<path d="M11 20Q24 0 47 13" fill="none" stroke="#FFF2C2" stroke-width="2"/>
+<path d="M23 17 48 32 23 47Z" fill="none" stroke="#FFF5D8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
