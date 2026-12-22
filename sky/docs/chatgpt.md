@@ -3,12 +3,17 @@
 Read `sky/docs/PLAN.md` first. You own `sky/assets/` and nothing else. You decide how
 this game looks. It must stand next to paid games, not next to browser games.
 
-## The look
+## The look (changed on 22 December, this replaces the golden-hour realism)
 
-Late afternoon on Mediterranean islands. Low golden sun, turquoise water, dark pines,
-pale cliffs, terracotta roofs, orange fire under black smoke. **Rich and slightly
-painted: real light and real materials, clean readable shapes.** Not low-poly, not
-cartoon, not grey realism. The plane is old, loved and patched.
+A bright storybook day. **Clean shapes, flat clear colours, two tones of light, no grit, no
+photo textures.** Fat white clouds, turquoise sea in clear steps, round green trees, cream
+cliffs with stripes, orange roofs, a shiny yellow and red toy-like flying boat, dark plum
+smoke made of round puffs, flames in four flat colours. Run the game and look at it first.
+Colours: sky #29A5F0 #6BCCF7 #CCF2FA, sea #8CF5DB #38DBDB #14B3D6 #0D8CCC, sand #FCE6A8,
+grass #99D154 #78BD4D #4F994A, cliff #EDC999 #D9A87A, plane #FFC21F #F0442C, fire #F5421A
+#FF8C1A #FFD438 #FFF7BD, smoke #453A45, burnt ground #45363F.
+
+You are strongest at painting. Paint first, model second.
 
 ## Make real 3D files
 

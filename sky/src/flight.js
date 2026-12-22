@@ -12,8 +12,8 @@ export const PLANE = {
   roll: 118 * deg, rollLag: 0.16, pitchLag: 0.17, yawLag: 0.35,
   limit: 5, limitHard: 7.5,                                                 // g the pilot will pull
   hull: 2.1, gear: 2.7,                                                     // middle of the plane above the keel and above the wheels
-  fill: 1150, drop: 4200,                                                   // kg/s
-  scoop: { deep: 1.2, high: 0.7, slow: 36 },                                // m into the water, m above it, m/s
+  fill: 1500, drop: 4200,                                                   // kg/s
+  scoop: { deep: 1.2, high: 4, slow: 30 },                                // m into the water, m above it, m/s
 };
 const P = PLANE, RHO = 1.2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (v, to, lag, h) => to + (v - to) * Math.exp(-h / lag);
@@ -52,7 +52,7 @@ function pilot(s, inp, q, hard) {
   const { dir, u } = s, r = V.cross(dir, u), top = hard ? P.stallHard : P.stall, limit = (hard ? P.limitHard : P.limit) * G, k = q / mass(s);
   if (inp.mode === 'ace') { const pull = inp.y > 0 ? inp.y * Math.min(top + (inp.y > 0.85 ? 5 * deg : 0), (limit / k - P.lift0) / P.liftSlope) : inp.y * 9 * deg; return { roll: inp.x * P.roll, alpha: clamp(pull + (1 - Math.abs(inp.y)) * 0.02, -9 * deg, top + 5 * deg) }; }
   // Where to: turn rate sideways, path angle up and down.
-  const climb = Math.asin(clamp(dir.y, -1, 1)), want = inp.y >= 0 ? inp.y * 38 * deg : inp.y * 48 * deg, side = V.unit({ x: -dir.z, y: 0, z: dir.x }), over = V.cross(side, dir);
+  const climb = Math.asin(clamp(dir.y, -1, 1)), want = guide(s, inp, inp.y >= 0 ? inp.y * 38 * deg : inp.y * 48 * deg), side = V.unit({ x: -dir.z, y: 0, z: dir.x }), over = V.cross(side, dir);
   // How hard he may pull sideways.
   const sharp = Math.min((hard ? 6.8 : 4.3) * G, k * (P.lift0 + P.liftSlope * top) * 0.97), clear = clamp((s.agl + 1.5) / (P.span / 2), 0.16, 0.985);
   let across = clamp(inp.x * Math.abs(inp.x) ** 0.35 * sharp, -G * clear / Math.sqrt(1 - clear * clear), G * clear / Math.sqrt(1 - clear * clear)); // near the ground he keeps the wing tip out of it
@@ -63,7 +63,22 @@ function pilot(s, inp, q, hard) {
   return { roll: clamp(e * 4.6, -1, 1) * P.roll, alpha: clamp((need - P.lift0) / P.liftSlope, -9 * deg, top) };
 }
 
+/** What a good co-pilot does. Over the sea he sets the hull down softly and holds it there; near hills he pulls up in time. `help` 0..1. */
+function guide(s, inp, want) {
+  const help = inp.help ?? 0, sea = ground(s.x, s.z) < -1 && ground(s.x + s.dir.x * 130, s.z + s.dir.z * 130) < -1;
+  if (sea) {
+    const up = s.y - P.hull; if (up > 45) return want;
+    if (s.water < P.tank && inp.y < 0.2) { const down = -clamp(up * 0.0105 + 0.004, 0, 0.5); return up < 18 ? clamp(Math.min(want, down), down, 0.05) : Math.max(want, down); }   // close to the water: settle, never dig in
+    if (s.water >= P.tank && up < 25 && inp.y > -0.2) return Math.max(want, (6 + 8 * help) * deg);
+    return Math.max(want, -clamp(up * 0.0105, 0, 0.5));
+  }
+  if (help <= 0) return want;
+  let need = -1; for (const t of [0.7, 1.4, 2.4, 3.6]) { const d = s.speed * t, x = s.x + s.dir.x * d, z = s.z + s.dir.z * d, g = ground(x, z); if (g > -1) need = Math.max(need, (g + 24 - s.y) / d); }
+  need = Math.min(need, 0.62); return want < need ? mix(want, need, Math.min(1, help * 1.6)) : want;
+}
+
 function step(s, inp, h, air) {
+  s.help = inp.help ?? 0;
   const m = mass(s), hard = inp.boost && inp.brake, q = 0.5 * RHO * s.speed ** 2 * P.wing, bad = s.wingL - s.wingR;
   s.boost = ease(s.boost, inp.boost && !hard ? 1 : 0, 0.35, h); s.brake = ease(s.brake, inp.brake && !hard ? 1 : 0, 0.25, h);
   s.throttle = ease(s.throttle, inp.brake && !hard ? 0.25 : 1, 0.6, h);
@@ -90,10 +105,15 @@ function step(s, inp, h, air) {
 
 function hit(s, type, force, more) { s.events.push({ type, force, x: s.x, y: s.y, z: s.z, ...more }); s.shake = Math.max(s.shake, clamp(force, 0, 1)); }
 function harm(s, much, side = 0) {
+  much *= 1 - 0.75 * (s.help || 0);
   s.health = Math.max(0, s.health - much); if (side < 0) s.wingL = Math.max(0.72, s.wingL - much * 0.5); if (side > 0) s.wingR = Math.max(0.72, s.wingR - much * 0.5);
   if (s.health <= 0) crash(s);
 }
-function crash(s, why = 'health') { if (!s.over) { s.why = why; s.over = 'crash'; s.mode = 'wreck'; hit(s, 'crash', 1); } }
+function crash(s, why = 'health') {
+  if (!s.over && s.help > 0.4 && s.health > 0.15) {                       // the first fires forgive: a hard bounce instead of the end
+    const n = normal(s.x, s.z), g = Math.max(0, ground(s.x, s.z)); s.health -= 0.12; s.dir = V.unit({ x: s.dir.x + n.x * 0.9, y: 0.42, z: s.dir.z + n.z * 0.9 }); s.u = flat(s.dir, UP); s.roll = 0; s.alpha = 0.05; s.speed = Math.max(s.speed, 62); s.y = Math.max(s.y, g + P.gear + 1.5); hit(s, 'ground', 1); return;
+  }
+  if (!s.over) { s.why = why; s.over = 'crash'; s.mode = 'wreck'; hit(s, 'crash', 1); } }
 
 function touch(s, h) {
   const land = ground(s.x, s.z), r = V.cross(s.dir, s.u); s.agl = s.y - Math.max(land, 0) - P.hull;
@@ -104,7 +124,7 @@ function touch(s, h) {
     if (deep > -P.scoop.high && s.speed > P.scoop.slow && s.u.y > 0.8) {
       // Picking up still water costs speed. Close to the surface the hull steadies itself.
       if (sink > -3) s.dir = V.unit({ x: s.dir.x, y: s.dir.y * Math.exp(-h * 1.6), z: s.dir.z });
-      if (s.water < P.tank) { const got = P.fill * h * clamp((deep + 0.7) / 0.8, 0.3, 1); s.speed -= got * s.speed / mass(s) * 0.4; s.water = Math.min(P.tank, s.water + got); s.scooping = 1; if (s.water >= P.tank) hit(s, 'full', 0.1); }
+      if (s.water < P.tank) { const got = P.fill * h * clamp((deep + 4.5) / 4.5, 0.4, 1); s.speed -= got * s.speed / mass(s) * 0.22; s.water = Math.min(P.tank, s.water + got); s.scooping = 1; if (s.water >= P.tank) hit(s, 'full', 0.1); }
     }
     if (deep > 0) {
       if (!s.wet) { s.wet = true; hit(s, 'sea', sink / 10, { sink }); if (sink > 15 || (s.u.y < 0.55 && sink > 7)) return crash(s, 'sea'); if (s.u.y < 0.55) harm(s, 0.3, V.cross(s.dir, s.u).y < 0 ? 1 : -1); if (sink > 7.5) harm(s, (sink - 7.5) * 0.05); }
